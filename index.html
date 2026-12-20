@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rutina 3 días</title>
-<meta name="claude:search" content="Aplicación de entrenamiento de hipertrofia de tres días (torso, pierna y cuerpo completo) pensada para combinar con CrossFit. Cada ejercicio muestra una figura animada del movimiento, series, repeticiones, RIR y descanso, enlaces a fotos y vídeos, casillas para marcar series, registro de kilos y un temporizador de descanso. Diseño en colores de discos de halterofilia: azul, rojo y amarillo. Instalable como PWA en el móvil.">
+<meta name="claude:search" content="Aplicación de entrenamiento de hipertrofia de tres días (torso, pierna y cuerpo completo) pensada para combinar con CrossFit. Cada ejercicio muestra una figura animada del movimiento, series, repeticiones, RIR y descanso, enlaces a fotos y vídeos, una tabla de kilos y repeticiones por serie y un temporizador de descanso. Al terminar guarda el entreno en un historial con el resumen por grupo muscular y lo exporta como archivo .FIT de fuerza para Garmin Connect. Diseño en colores de discos de halterofilia: azul, rojo y amarillo. Instalable como PWA en el móvil.">
 <meta name="theme-color" content="#2152ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,9 +20,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#0f1013);--ink:light-dark(#121316,#f1f1ee);--mut:light-dark(#5a5d65,#a4a7ae);--card:light-dark(#fff,#1a1c21);--line:light-dark(#e3e3de,#2a2d33);
 --blue:light-dark(#2152ff,#1c41d6);--red:light-dark(#e4262c,#c91f25);--yel:light-dark(#ffc21a,#f2b600)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body[data-day=torso]{--day:var(--blue);--on:#fff;--hl:#ffc21a;--dk:light-dark(#2152ff,#7d97ff)}
-body[data-day=pierna]{--day:var(--red);--on:#fff;--hl:#ffd23f;--dk:light-dark(#d81f26,#ff7175)}
-body[data-day=completo]{--day:var(--yel);--on:#141414;--hl:#d81f26;--dk:light-dark(#a87300,#ffc21a)}
+[data-day=torso]{--day:var(--blue);--on:#fff;--hl:#ffc21a;--dk:light-dark(#2152ff,#7d97ff)}
+[data-day=pierna]{--day:var(--red);--on:#fff;--hl:#ffd23f;--dk:light-dark(#d81f26,#ff7175)}
+[data-day=completo]{--day:var(--yel);--on:#141414;--hl:#d81f26;--dk:light-dark(#a87300,#ffc21a)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;transition:background-color .3s}
@@ -73,14 +73,47 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .mus{display:flex;gap:10px;align-items:baseline;margin:16px 0 6px;font-weight:700}
 .mus i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--hl);box-shadow:0 0 0 2px var(--on)}
 .cue{margin:0 0 18px;max-width:60ch;opacity:.92}
-.track{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:18px}
-.sets{display:flex;gap:8px;flex-wrap:wrap}
-.set{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--on);font-weight:800;font-size:17px;transition:transform .15s,background-color .2s}
-.set[aria-pressed=true]{background:var(--on);color:var(--day)}
-.set:active{transform:scale(.92)}
-.kg{display:flex;align-items:center;gap:8px;font-weight:700}
-.kg input{width:96px;height:48px;border:0;border-radius:12px;padding:0 12px;font-size:17px;font-weight:700;background:color-mix(in srgb,var(--on) 16%,transparent);color:var(--on)}
-.kg input::placeholder{color:currentColor;opacity:.55}
+.sets{display:grid;gap:6px;margin-bottom:18px;max-width:440px}
+.sh,.row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center}
+.sh{font-size:13px;font-weight:600;opacity:.85}
+.row b{font-size:18px;font-weight:800;text-align:center}
+.row input{width:100%;height:46px;border:0;border-radius:12px;padding:0 12px;font-size:17px;font-weight:700;background:color-mix(in srgb,var(--on) 16%,transparent);color:var(--on)}
+.row input::placeholder{color:currentColor;opacity:.5}
+.row.ok input{background:color-mix(in srgb,var(--on) 28%,transparent)}
+.chk{width:52px;height:46px;border-radius:12px;border:2.5px solid var(--on);font-size:20px;font-weight:800;transition:transform .15s,background-color .2s}
+.chk[aria-pressed=false]{color:color-mix(in srgb,var(--on) 40%,transparent)}
+.chk[aria-pressed=true]{background:var(--on);color:var(--day)}
+.chk:active{transform:scale(.92)}
+.finish{display:block;width:100%;margin-top:18px;min-height:58px;border-radius:16px;background:var(--day);color:var(--on);font-weight:800;font-size:19px;font-stretch:85%}
+.hist{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
+.hist li{display:flex;gap:8px}
+.hrow{flex:1;display:flex;gap:14px;align-items:center;text-align:left;padding:12px 14px;border-radius:16px;background:var(--card);min-height:64px}
+.hrow i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--day)}
+.hrow b{display:block}.hrow small{display:block;color:var(--mut);font-size:14px}
+.del{flex:none;min-width:52px;border-radius:16px;background:var(--card);font-size:22px;color:var(--mut)}
+.del.sure{background:var(--red);color:#fff;font-size:15px;font-weight:700;padding:0 12px}
+.empty{color:var(--mut);margin:0}
+#dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:12px}
+#dlg[hidden]{display:none}
+@media(min-width:700px){#dlg{place-items:center}}
+.box{background:var(--bg);color:var(--ink);width:min(580px,100%);max-height:88vh;overflow:auto;border-radius:22px;padding:22px 20px max(20px,env(safe-area-inset-bottom,0px))}
+.box h3{font-size:34px}
+.box h4{margin:22px 0 8px;font-size:18px}
+.dmeta{margin:6px 0 0;color:var(--mut)}
+.dfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.dfig div{background:var(--card);border-radius:14px;padding:12px}
+.dfig b{display:block;font-size:clamp(24px,6vw,32px);font-stretch:72%;font-weight:800;color:var(--dk);line-height:1.05}
+.dfig span{font-size:13px;color:var(--mut)}
+.mbars div{display:grid;grid-template-columns:92px minmax(0,1fr) 24px;gap:10px;align-items:center;margin-bottom:6px;font-size:15px}
+.mbars i{display:block;height:12px;border-radius:6px;background:var(--dk)}
+.mbars b{text-align:right}
+.dex{list-style:none;padding:0;margin:0}
+.dex li{padding:8px 0;border-bottom:1px solid var(--line)}
+.dex b{display:block}.dex span{color:var(--mut);font-size:14px}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.dacts button{min-height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--line);font-weight:700}
+.dacts .pri{background:var(--day);color:var(--on);border-color:var(--day)}
+.note{font-size:14px;color:var(--mut);margin:14px 0 0}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .lnk{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--on);text-decoration:none;font-weight:700}
 .lnk:hover{background:var(--on);color:var(--day)}
@@ -181,6 +214,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <div class="bar"><i id="pbar" style="width:0"></i></div>
     <p class="warm">Antes de empezar: 8-10 minutos de calentamiento y 2-3 series de aproximación en el primer ejercicio. RIR son las repeticiones que te quedan en reserva: RIR 2 significa que podrías haber hecho dos más.</p>
     <ol class="list" id="list"></ol>
+    <button class="finish" id="finish">Terminar entreno y guardar</button>
+  </div>
+</section>
+
+<section class="band guide" aria-labelledby="htitle">
+  <div class="wrap">
+    <div class="shead"><h3 id="htitle">Historial</h3></div>
+    <ul class="hist" id="hist"></ul>
   </div>
 </section>
 
@@ -223,6 +264,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="wrap"><p id="hint">Para instalarla en el móvil: en Android, menú ⋮ y «Instalar app». En iPhone, botón Compartir y «Añadir a pantalla de inicio». Los kilos y las series marcadas se guardan en este dispositivo.</p></div>
 </footer>
 
+<div id="dlg" hidden><div class="box" id="box" role="dialog" aria-modal="true" aria-labelledby="dtitle"></div></div>
+
 <div id="timer" hidden role="timer" aria-live="polite">
   <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="20" stroke="currentColor" opacity=".2"/><circle id="tring" cx="26" cy="26" r="20" stroke="var(--day)" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="0"/></svg>
   <div><span id="tl">Descanso</span><span id="tt">0:00</span></div>
@@ -230,6 +273,96 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <button id="tskip">Saltar</button>
 </div>
 
+<script>
+/* Genera un archivo .FIT de entrenamiento de fuerza (sport training / sub_sport strength_training)
+   con un mensaje "set" por cada serie: kilos, repeticiones, hora y categoría de ejercicio.
+   Garmin Connect lo importa desde «Importar datos». */
+(function (g) {
+  const FIT_EPOCH = 631065600; // 1989-12-31T00:00:00Z en segundos Unix
+  const CRC_T = [0x0000, 0xCC01, 0xD801, 0x1400, 0xF001, 0x3C00, 0x2800, 0xE401, 0xA001, 0x6C00, 0x7800, 0xB401, 0x5000, 0x9C01, 0x8801, 0x4400];
+  function crc16(bytes) {
+    let crc = 0;
+    for (const b of bytes) {
+      let t = CRC_T[crc & 0xF]; crc = (crc >> 4) & 0x0FFF; crc = crc ^ t ^ CRC_T[b & 0xF];
+      t = CRC_T[crc & 0xF]; crc = (crc >> 4) & 0x0FFF; crc = crc ^ t ^ CRC_T[(b >> 4) & 0xF];
+    }
+    return crc;
+  }
+  // Tipos base FIT
+  const ENUM = 0x00, UINT8 = 0x02, UINT16 = 0x84, UINT32 = 0x86, UINT32Z = 0x8C;
+  const INV16 = 0xFFFF;
+
+  function makeFit(w) {
+    const out = [], defs = {};
+    const u8 = v => out.push(v & 0xFF);
+    const u16 = v => { u8(v); u8(v >>> 8); };
+    const u32 = v => { u16(v & 0xFFFF); u16(v >>> 16); };
+    const ts = ms => Math.round(ms / 1000) - FIT_EPOCH;
+    function def(local, gnum, fields) {
+      u8(0x40 | local); u8(0); u8(0); u16(gnum); u8(fields.length);
+      for (const f of fields) { u8(f[0]); u8(f[1]); u8(f[2]); }
+      defs[local] = fields;
+    }
+    function rec(local, vals) {
+      u8(local);
+      defs[local].forEach((f, i) => { const v = vals[i]; if (f[1] === 1) u8(v); else if (f[1] === 2) u16(v); else u32(v); });
+    }
+
+    // Series ordenadas en el tiempo, sin solaparse
+    const sets = [];
+    for (const e of w.ex) for (const s of e.sets) sets.push({ cat: e.cat, kg: +s.kg || 0, r: Math.max(0, Math.round(+s.r || 0)), t: +s.t || w.end });
+    sets.sort((a, b) => a.t - b.t);
+    let prev = 0;
+    for (const s of sets) {
+      const dur = Math.min(75, Math.max(15, s.r * 3)) * 1000;
+      let end = s.t;
+      if (prev && end - dur < prev) end = prev + dur;
+      s.start = end - dur; s.end = end; prev = end;
+    }
+    const start = Math.min(w.start || Infinity, sets.length ? sets[0].start - 60000 : w.end);
+    const end = Math.max(w.end, prev);
+    const elapsed = end - start;
+
+    // file_id
+    def(0, 0, [[0, 1, ENUM], [1, 2, UINT16], [2, 2, UINT16], [3, 4, UINT32Z], [4, 4, UINT32]]);
+    rec(0, [4, 255, 0, 3215, ts(start)]); // type activity, fabricante "development"
+    // event: inicio del temporizador
+    def(1, 21, [[253, 4, UINT32], [0, 1, ENUM], [1, 1, ENUM]]);
+    rec(1, [ts(start), 0, 0]);
+    // set
+    def(2, 225, [[254, 4, UINT32], [0, 4, UINT32], [3, 2, UINT16], [4, 2, UINT16], [5, 1, UINT8], [6, 4, UINT32], [7, 2, UINT16], [8, 2, UINT16], [9, 2, UINT16], [10, 2, UINT16]]);
+    let idx = 0, last = start;
+    for (const s of sets) {
+      if (s.start > last) rec(2, [ts(s.start), s.start - last, INV16, INV16, 0, ts(last), INV16, INV16, INV16, idx++]); // descanso
+      rec(2, [ts(s.end), s.end - s.start, s.r, Math.round(s.kg * 16), 1, ts(s.start), s.cat, INV16, 1, idx++]);
+      last = s.end;
+    }
+    // event: parada
+    rec(1, [ts(end), 0, 4]);
+    // lap
+    def(3, 19, [[253, 4, UINT32], [0, 1, ENUM], [1, 1, ENUM], [2, 4, UINT32], [7, 4, UINT32], [8, 4, UINT32], [254, 2, UINT16], [25, 1, ENUM], [39, 1, ENUM]]);
+    rec(3, [ts(end), 9, 1, ts(start), elapsed, elapsed, 0, 10, 20]);
+    // session
+    def(4, 18, [[253, 4, UINT32], [0, 1, ENUM], [1, 1, ENUM], [2, 4, UINT32], [5, 1, ENUM], [6, 1, ENUM], [7, 4, UINT32], [8, 4, UINT32], [25, 2, UINT16], [26, 2, UINT16], [254, 2, UINT16]]);
+    rec(4, [ts(end), 8, 1, ts(start), 10, 20, elapsed, elapsed, 0, 1, 0]);
+    // activity
+    def(5, 34, [[253, 4, UINT32], [0, 4, UINT32], [1, 2, UINT16], [2, 1, ENUM], [3, 1, ENUM], [4, 1, ENUM], [5, 4, UINT32]]);
+    const tz = -new Date(end).getTimezoneOffset() * 60;
+    rec(5, [ts(end), elapsed, 1, 0, 26, 1, ts(end) + tz]);
+
+    const hdr = [14, 0x20];
+    const p = 2132; hdr.push(p & 0xFF, p >>> 8);
+    const n = out.length; hdr.push(n & 0xFF, (n >>> 8) & 0xFF, (n >>> 16) & 0xFF, (n >>> 24) & 0xFF);
+    hdr.push(0x2E, 0x46, 0x49, 0x54); // ".FIT"
+    const hc = crc16(hdr); hdr.push(hc & 0xFF, hc >>> 8);
+    const all = hdr.concat(out);
+    const fc = crc16(all); all.push(fc & 0xFF, fc >>> 8);
+    return new Uint8Array(all);
+  }
+  g.makeFit = makeFit;
+  if (typeof module !== 'undefined') module.exports = makeFit;
+})(typeof self !== 'undefined' ? self : globalThis);
+</script>
 <script>
 {
 /* ---------- Datos ---------- */
@@ -313,22 +446,34 @@ const D=[
 ]}];
 const WEEK=[['L','Torso','d0'],['M','CrossFit','cf'],['X','Pierna','d1'],['J','Descanso',''],['V','Completo','d2'],['S','CrossFit','cf'],['D','Descanso','']];
 
+/* Categoría de ejercicio FIT (la usa Garmin para su mapa muscular) y grupos musculares */
+const META=[
+ [[0,'Pecho,Tríceps,Hombro'],[21,'Espalda,Bíceps'],[0,'Pecho,Hombro,Tríceps'],[23,'Espalda'],[14,'Hombro'],[7,'Bíceps'],[30,'Tríceps']],
+ [[28,'Cuádriceps,Glúteos'],[8,'Isquios,Glúteos,Lumbar'],[17,'Cuádriceps,Glúteos'],[15,'Isquios'],[65534,'Cuádriceps'],[1,'Gemelos'],[16,'Abdomen']],
+ [[24,'Hombro,Tríceps'],[10,'Glúteos,Isquios'],[30,'Pecho,Tríceps'],[21,'Espalda,Bíceps'],[28,'Cuádriceps,Glúteos'],[9,'Pecho'],[23,'Hombro,Espalda'],[7,'Bíceps,Antebrazo']]];
+META.forEach((m,d)=>m.forEach((x,i)=>{D[d].ex[i].cat=x[0];D[d].ex[i].g=x[1].split(',')}));
+
 /* ---------- Estado ---------- */
 const K='rutina3dias.v1',hot=self.claude&&self.claude.hot;
-let S={done:{},kg:{}},day=0,cur=0;
+let S={done:{},kg:{},sets:{},hist:[]},day=0,cur=0;
+const norm=j=>({done:j.done||{},kg:j.kg||{},sets:j.sets||{},hist:Array.isArray(j.hist)?j.hist:[]});
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let paused=RM;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function boot(d){
-  if(d&&d.done)S={done:d.done,kg:d.kg||{}};
-  else try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&j.done)S={done:j.done,kg:j.kg||{}}}catch(e){}
+  if(d&&d.done)S=norm(d);
+  else try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&j.done)S=norm(j)}catch(e){}
   const h=location.hash.slice(1),i=D.findIndex(x=>x.id===h);if(i>=0)day=i;
-  render();requestAnimationFrame(loop);
+  render();renderHist();requestAnimationFrame(loop);
 }
 const eid=(d,i)=>D[d].id+'-'+i;
-const doneArr=(d,i)=>{const k=eid(d,i),n=D[d].ex[i].s;let a=S.done[k];if(!Array.isArray(a)||a.length!==n)a=S.done[k]=Array(n).fill(false);return a};
+/* Cada serie: {kg, r (reps), d (hecha), t (hora en que se marcó)} */
+const setsOf=(d,i)=>{const k=eid(d,i),n=D[d].ex[i].s;let a=S.sets[k];
+  if(!Array.isArray(a)||a.length!==n){const old=S.done[k];a=S.sets[k]=Array.from({length:n},(_,j)=>({kg:'',r:'',d:!!(old&&old[j]),t:0}));delete S.done[k]}
+  return a};
+const minReps=e=>(e.r.match(/\d+/)||[''])[0];
 
 /* ---------- Figuras ---------- */
 const N=v=>Math.round(v*10)/10;
@@ -383,12 +528,12 @@ function render(){
   if(location.hash.slice(1)!==d.id)try{history.replaceState(null,'','#'+d.id)}catch(e){location.hash=d.id}
   $('tabs').innerHTML=D.map((x,i)=>`<button class="tab" data-d="${i}" aria-pressed="${i===day}"><i style="--c:${x.c}"></i><b>Día ${i+1}</b><span>${x.n}</span></button>`).join('');
   $('stitle').textContent='Sesión de '+d.n.toLowerCase();
-  $('list').innerHTML=d.ex.map((e,i)=>`<li><button class="ex" data-i="${i}" aria-current="${i===cur}"><span class="mini"><svg viewBox="0 0 200 200" aria-hidden="true">${frame(e.f)}</svg></span><span><b>${i+1}. ${e.n}</b><small>${e.s} × ${e.r} · RIR ${e.rir} · ${e.rest}</small><span class="pips">${doneArr(day,i).map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span></span></button></li>`).join('');
+  $('list').innerHTML=d.ex.map((e,i)=>`<li><button class="ex" data-i="${i}" aria-current="${i===cur}"><span class="mini"><svg viewBox="0 0 200 200" aria-hidden="true">${frame(e.f)}</svg></span><span><b>${i+1}. ${e.n}</b><small>${e.s} × ${e.r} · RIR ${e.rir} · ${e.rest}</small><span class="pips">${setsOf(day,i).map(v=>`<i class="${v.d?'on':''}"></i>`).join('')}</span></span></button></li>`).join('');
   $('week').innerHTML=WEEK.map(w=>`<div class="${w[2]}"><b>${w[0]}</b><span>${w[1]}</span></div>`).join('');
   hero();progress();
 }
 function hero(){
-  const d=D[day],e=d.ex[cur],id=eid(day,cur),a=doneArr(day,cur),q=encodeURIComponent(e.n+' técnica');
+  const d=D[day],e=d.ex[cur],id=eid(day,cur),a=setsOf(day,cur),lo=minReps(e),q=encodeURIComponent(e.n+' técnica');
   $('stage').innerHTML=frame(e.f);
   $('stage').setAttribute('aria-label','Animación: '+e.n);
   const reps=e.r.split(' ');
@@ -397,8 +542,8 @@ function hero(){
   <div class="stats"><div><b>${e.s}</b><span>series</span></div><div><b>${reps[0]}</b><span>reps${reps.length>1?' '+reps.slice(1).join(' '):''}</span></div><div><b>${e.rir}</b><span>RIR</span></div><div><b>${e.rest}</b><span>descanso</span></div></div>
   <p class="mus"><i aria-hidden="true"></i><span>${e.mus}</span></p>
   <p class="cue">${e.cue}</p>
-  <div class="track"><div class="sets" role="group" aria-label="Series hechas">${a.map((v,i)=>`<button class="set" data-s="${i}" aria-pressed="${v}" aria-label="Serie ${i+1}">${v?'✓':i+1}</button>`).join('')}</div>
-  <label class="kg">kg <input id="kg-${id}" type="number" inputmode="decimal" step="0.5" min="0" placeholder="—" value="${esc(S.kg[id]||'')}"></label></div>
+  <div class="sets" role="group" aria-label="Series"><div class="sh"><span>Serie</span><span>kg</span><span>Reps</span><span></span></div>
+  ${a.map((x,j)=>`<div class="row${x.d?' ok':''}"><b>${j+1}</b><input id="kg-${id}-${j}" data-s="${j}" data-f="kg" type="number" inputmode="decimal" step="0.5" min="0" placeholder="${esc(S.kg[id]||'kg')}" value="${esc(x.kg)}" aria-label="Kilos, serie ${j+1}"><input id="r-${id}-${j}" data-s="${j}" data-f="r" type="number" inputmode="numeric" min="0" placeholder="${lo}" value="${esc(x.r)}" aria-label="Repeticiones, serie ${j+1}"><button class="chk" data-s="${j}" aria-pressed="${x.d}" aria-label="Serie ${j+1} hecha">✓</button></div>`).join('')}</div>
   <div class="acts"><a class="lnk" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Ver fotos ↗</a><a class="lnk" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Ver vídeo ↗</a>
   <span class="nav"><button id="prev" aria-label="Ejercicio anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Ejercicio siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span></div>`;
   playIcon();
@@ -408,7 +553,7 @@ function hero(){
 }
 function progress(){
   const d=D[day];let t=0,n=0;
-  d.ex.forEach((e,i)=>{const a=doneArr(day,i);t+=a.length;n+=a.filter(Boolean).length});
+  d.ex.forEach((e,i)=>{const a=setsOf(day,i);t+=a.length;n+=a.filter(x=>x.d).length});
   $('prog').textContent=n+' de '+t+' series';
   $('pbar').style.width=(t?n/t*100:0)+'%';
 }
@@ -438,30 +583,114 @@ function tick(){
 }
 function startTimer(sec){clearInterval(tInt);clearTimeout(tInt);tTot=sec;tEnd=Date.now()+sec*1000;$('tl').textContent='Descanso';$('timer').hidden=false;tick();tInt=setInterval(tick,250)}
 
+/* ---------- Terminar entreno, historial y Garmin ---------- */
+const nf=v=>Math.round(v).toLocaleString('es-ES');
+const kgs=v=>String(Math.round(v*10)/10).replace('.',',');
+const dateOf=ms=>new Date(ms).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+const shortDate=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+const dayIdx=id=>Math.max(0,D.findIndex(x=>x.id===id));
+function stats(w){
+  let sets=0,reps=0,vol=0;const gm={};
+  for(const e of w.ex)for(const s of e.sets){sets++;reps+=+s.r||0;vol+=(+s.kg||0)*(+s.r||0);for(const g of e.g||[])gm[g]=(gm[g]||0)+1}
+  const groups=Object.entries(gm).sort((a,b)=>b[1]-a[1]);
+  return{sets,reps,vol,groups,min:Math.max(1,Math.round((w.end-w.start)/60000))};
+}
+function finish(){
+  const d=D[day],now=Date.now(),ex=[];
+  d.ex.forEach((e,i)=>{const s=setsOf(day,i).filter(x=>x.d).map(x=>({kg:+String(x.kg).replace(',','.')||0,r:+x.r||0,t:x.t||now}));if(s.length)ex.push({n:e.n,cat:e.cat,g:e.g,sets:s})});
+  if(!ex.length){openDlg(d.id,`<h3 id="dtitle">Aún no hay series</h3><p class="dmeta">Marca con ✓ las series que vayas haciendo y vuelve a pulsar «Terminar entreno».</p><div class="dacts"><button data-close>Entendido</button></div>`);return}
+  const first=Math.min(...ex.flatMap(x=>x.sets.map(s=>s.t)));
+  const w={id:now,day:d.id,dn:d.n,start:first-60000,end:now,ex};
+  S.hist.unshift(w);
+  d.ex.forEach((e,i)=>{delete S.sets[eid(day,i)];delete S.done[eid(day,i)]});
+  save();render();renderHist();summary(w,true);
+}
+function renderHist(){
+  $('hist').innerHTML=S.hist.length?S.hist.map(w=>{const st=stats(w),di=dayIdx(w.day);return `<li><button class="hrow" data-open="${w.id}" data-day="${esc(w.day)}"><i></i><span><b>${esc(shortDate(w.end))} · Día ${di+1} ${esc(w.dn)}</b><small>${st.sets} series · ${nf(st.vol)} kg de volumen · ${st.min} min</small></span></button><button class="del" data-del="${w.id}" aria-label="Borrar entreno">×</button></li>`}).join('')
+  :'<li><p class="empty">Cuando pulses «Terminar entreno y guardar», el entreno aparecerá aquí con sus series, pesos y repeticiones.</p></li>';
+}
+let canShare=false;
+try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.fit',{type:'application/octet-stream'})]}))}catch(e){}
+const inClaude=!!self.claude;
+function summary(w,fresh){
+  const st=stats(w),max=st.groups.length?st.groups[0][1]:1,di=dayIdx(w.day);
+  openDlg(w.day,`<h3 id="dtitle">${fresh?'Entreno guardado':'Entreno del '+esc(shortDate(w.end))}</h3>
+  <p class="dmeta">${esc(dateOf(w.end))} · Día ${di+1} ${esc(w.dn)} · ${st.min} min</p>
+  <div class="dfig"><div><b>${st.sets}</b><span>series</span></div><div><b>${nf(st.reps)}</b><span>repeticiones</span></div><div><b>${nf(st.vol)}</b><span>kg de volumen</span></div></div>
+  <h4>Series por grupo muscular</h4>
+  <div class="mbars">${st.groups.map(([g,n])=>`<div><span>${esc(g)}</span><i style="width:${n/max*100}%"></i><b>${n}</b></div>`).join('')}</div>
+  <h4>Ejercicios</h4>
+  <ul class="dex">${w.ex.map(e=>`<li><b>${esc(e.n)}</b><span>${e.sets.map(s=>`${kgs(+s.kg||0)} kg × ${+s.r||0}`).join(' · ')}</span></li>`).join('')}</ul>
+  <div class="dacts">${inClaude?'':`<button class="pri" data-act="fit" data-w="${w.id}">Descargar para Garmin (.fit)</button>`}${!inClaude&&canShare?`<button data-act="share" data-w="${w.id}">Compartir .fit</button>`:''}<button data-act="copy" data-w="${w.id}">Copiar resumen</button><button data-close>Cerrar</button></div>
+  <p class="note">${inClaude?'La descarga para Garmin está en la app instalada en el móvil.':'Para pasarlo a Garmin: entra en connect.garmin.com desde el navegador, pulsa el icono de subida (la nube) y elige «Importar datos». Aparece como «Entrenamiento de fuerza» con cada serie, sus kilos y repeticiones, y Garmin calcula su mapa muscular a partir del tipo de ejercicio.'}</p>`);
+}
+function summaryText(w){
+  const st=stats(w);
+  return `Entreno · Día ${dayIdx(w.day)+1} ${w.dn} · ${dateOf(w.end)}\n${st.sets} series · ${st.reps} repeticiones · ${nf(st.vol)} kg de volumen · ${st.min} min\nMúsculos: ${st.groups.map(g=>g[0]+' ('+g[1]+')').join(', ')}\n\n`+w.ex.map(e=>`${e.n}: ${e.sets.map(s=>`${kgs(+s.kg||0)} kg × ${+s.r||0}`).join(', ')}`).join('\n');
+}
+let lastFocus=null;
+function openDlg(dayId,html){lastFocus=document.activeElement;$('box').dataset.day=dayId;$('box').innerHTML=html;$('dlg').hidden=false;const b=$('box').querySelector('button');b&&b.focus()}
+function closeDlg(){$('dlg').hidden=true;lastFocus&&lastFocus.focus&&lastFocus.focus()}
+const fname=w=>{const d=new Date(w.end),p=n=>String(n).padStart(2,'0');return `entreno-${w.day}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.fit`};
+function downloadFit(w){
+  try{const u=URL.createObjectURL(new Blob([makeFit(w)],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=fname(w);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){}
+}
+async function shareFit(w){try{await navigator.share({files:[new File([makeFit(w)],fname(w),{type:'application/octet-stream'})],title:'Entreno'})}catch(e){}}
+
 /* ---------- Eventos ---------- */
 $('tabs').addEventListener('click',ev=>{const b=ev.target.closest('.tab');if(!b)return;day=+b.dataset.d;cur=0;render()});
 $('list').addEventListener('click',ev=>{const b=ev.target.closest('.ex');if(!b)return;cur=+b.dataset.i;hero();if(innerWidth<860)document.querySelector('.hero').scrollIntoView({behavior:RM?'auto':'smooth'})});
 $('info').addEventListener('click',ev=>{
-  const s=ev.target.closest('.set');
+  const s=ev.target.closest('.chk');
   if(s){
-    const a=doneArr(day,cur),i=+s.dataset.s;a[i]=!a[i];save();
-    s.setAttribute('aria-pressed',a[i]);s.textContent=a[i]?'✓':i+1;
-    const pip=$('list').querySelectorAll('.ex')[cur].querySelectorAll('.pips i')[i];if(pip)pip.className=a[i]?'on':'';
+    const e=D[day].ex[cur],id=eid(day,cur),a=setsOf(day,cur),i=+s.dataset.s,x=a[i],row=s.parentNode;
+    x.d=!x.d;x.t=x.d?Date.now():0;
+    if(x.d){
+      if(x.kg===''&&S.kg[id])x.kg=S.kg[id];
+      if(x.r==='')x.r=minReps(e);
+      row.querySelector('[data-f=kg]').value=x.kg;row.querySelector('[data-f=r]').value=x.r;
+    }
+    save();
+    s.setAttribute('aria-pressed',x.d);row.classList.toggle('ok',x.d);
+    const pip=$('list').querySelectorAll('.ex')[cur].querySelectorAll('.pips i')[i];if(pip)pip.className=x.d?'on':'';
     progress();
-    if(a[i]){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}startTimer(D[day].ex[cur].sec)}
+    if(x.d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}startTimer(e.sec)}
     return;
   }
   if(ev.target.closest('#prev')){cur=(cur+D[day].ex.length-1)%D[day].ex.length;hero()}
   if(ev.target.closest('#next')){cur=(cur+1)%D[day].ex.length;hero()}
 });
-$('info').addEventListener('input',ev=>{if(ev.target.id&&ev.target.id.startsWith('kg-')){S.kg[ev.target.id.slice(3)]=ev.target.value;save()}});
+$('info').addEventListener('input',ev=>{
+  const t=ev.target,f=t.dataset.f;if(!f)return;
+  const id=eid(day,cur),a=setsOf(day,cur),i=+t.dataset.s;a[i][f]=t.value;
+  if(f==='kg'&&t.value!==''){S.kg[id]=t.value;$('info').querySelectorAll('[data-f=kg]').forEach(x=>{if(+x.dataset.s>i)x.placeholder=t.value})}
+  save();
+});
 $('play').addEventListener('click',()=>{paused=!paused;playIcon();if(paused)figs.forEach(x=>x.g.innerHTML=body(x.f,0))});
-$('reset').addEventListener('click',()=>{D[day].ex.forEach((e,i)=>delete S.done[eid(day,i)]);save();render()});
+$('reset').addEventListener('click',()=>{D[day].ex.forEach((e,i)=>{delete S.done[eid(day,i)];delete S.sets[eid(day,i)]});save();render()});
+$('finish').addEventListener('click',finish);
+$('hist').addEventListener('click',ev=>{
+  const o=ev.target.closest('[data-open]'),dl=ev.target.closest('[data-del]');
+  if(o){const w=S.hist.find(x=>String(x.id)===o.dataset.open);if(w)summary(w,false)}
+  if(dl){
+    if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='Borrar';setTimeout(()=>{if(dl.isConnected){dl.classList.remove('sure');dl.textContent='×'}},3000);return}
+    S.hist=S.hist.filter(x=>String(x.id)!==dl.dataset.del);save();renderHist();
+  }
+});
+$('dlg').addEventListener('click',ev=>{
+  if(ev.target.id==='dlg'||ev.target.closest('[data-close]')){closeDlg();return}
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const w=S.hist.find(x=>String(x.id)===b.dataset.w);if(!w)return;
+  if(b.dataset.act==='fit')downloadFit(w);
+  if(b.dataset.act==='share')shareFit(w);
+  if(b.dataset.act==='copy'){try{navigator.clipboard.writeText(summaryText(w)).then(()=>b.textContent='Copiado',()=>b.textContent='No se pudo copiar')}catch(e){b.textContent='No se pudo copiar'}}
+});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('dlg').hidden)closeDlg()});
 $('tplus').addEventListener('click',()=>{if(Date.now()>tEnd)startTimer(15);else{tEnd+=15000;tTot+=15}});
 $('tskip').addEventListener('click',()=>{clearInterval(tInt);clearTimeout(tInt);$('timer').hidden=true});
 addEventListener('hashchange',()=>{const i=D.findIndex(x=>x.id===location.hash.slice(1));if(i>=0&&i!==day){day=i;cur=0;render()}});
 addEventListener('keydown',ev=>{if(ev.target.matches('input'))return;if(ev.key==='ArrowRight'){cur=(cur+1)%D[day].ex.length;hero()}if(ev.key==='ArrowLeft'){cur=(cur+D[day].ex.length-1)%D[day].ex.length;hero()}});
-addEventListener('claude:export',e=>e.detail.setRows('#list',D.flatMap((d,di)=>d.ex.map((x,i)=>({'Día':'Día '+(di+1)+' · '+d.n,'Ejercicio':x.n,'Series × reps':x.s+' × '+x.r,'RIR':x.rir,'Descanso':x.rest,'Músculos':x.mus,'Técnica':x.cue,'kg':S.kg[eid(di,i)]||'','Fotos':'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(x.n+' técnica'),'Vídeo':'https://www.youtube.com/results?search_query='+encodeURIComponent(x.n+' técnica')})))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',D.flatMap((d,di)=>d.ex.map((x,i)=>({'Día':'Día '+(di+1)+' · '+d.n,'Ejercicio':x.n,'Series × reps':x.s+' × '+x.r,'RIR':x.rir,'Descanso':x.rest,'Músculos':x.mus,'Técnica':x.cue,'kg (último)':S.kg[eid(di,i)]||'','Fotos':'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(x.n+' técnica'),'Vídeo':'https://www.youtube.com/results?search_query='+encodeURIComponent(x.n+' técnica')})))));
 
 /* ---------- PWA ---------- */
 let deferred=null;
