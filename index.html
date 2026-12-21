@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rutina 3 días</title>
-<meta name="claude:search" content="Aplicación de entrenamiento de fuerza con tres programas de tres días: rutina de hipertrofia torso, pierna y completo; full body A-B-C; y un split de pecho y bíceps, espalda y tríceps, piernas y abdominales que rota ejercicios según el progreso. Cada ejercicio muestra una figura animada del movimiento, series, repeticiones, RIR, descanso, enlaces a fotos y vídeos, tabla de kilos y repeticiones, sugerencia de peso y temporizador. Un panel a la izquierda, al que se llega deslizando a la derecha, muestra el historial y la evolución de los pesos con gráficas, volumen semanal y series por músculo. Exporta archivos .FIT de fuerza para Garmin Connect. Colores de discos de halterofilia; instalable como PWA.">
+<meta name="claude:search" content="Aplicación de entrenamiento de fuerza con tres programas de tres días: rutina de hipertrofia torso, pierna y completo; full body A-B-C; y un split de pecho y bíceps, espalda y tríceps, piernas y abdominales que rota ejercicios según el progreso. Cada ejercicio muestra una figura animada del movimiento, series, repeticiones, RIR, descanso, enlaces a fotos y vídeos, tabla de kilos y repeticiones, sugerencia de peso y temporizador. Un panel a la izquierda, al que se llega deslizando a la derecha, muestra el historial y la evolución de los pesos con gráficas, volumen semanal y series por músculo. Al terminar se valora el esfuerzo de 1 a 10, se escribe un comentario y sale el dinosaurio que pesaba lo mismo que lo levantado. Exporta archivos .FIT de fuerza para Garmin Connect. Colores de discos de halterofilia; instalable como PWA.">
 <meta name="theme-color" content="#2152ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -187,6 +187,26 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .dacts .pri{background:var(--day);color:var(--on);border-color:var(--day)}
 .note{font-size:14px;color:var(--mut);margin:14px 0 0}
 
+.feel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.feel button{display:grid;justify-items:center;gap:4px;padding:10px 2px;border-radius:14px;background:var(--card);font-size:13px;line-height:1.15}
+.feel svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.rpe{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.rpe button{min-height:48px;border-radius:10px;background:var(--card);font-weight:800;font-size:17px}
+.feel [aria-pressed=true],.rpe [aria-pressed=true]{background:var(--day);color:var(--on)}
+@media(max-width:480px){.rpe{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.rtxt{margin:8px 0 0;font-weight:700}
+#wnote{width:100%;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical}
+.wn{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere}
+.dacts.sm{margin-top:10px}
+.dino{margin:-22px -20px 0;padding:24px 20px 20px;background:var(--day);color:var(--on)}
+.dino h3{font-size:24px}.dino h3 b{display:block;font-size:clamp(30px,9.5vw,48px);font-weight:900;overflow-wrap:anywhere}
+.dino>svg{display:block;width:100%;max-height:32vh;margin:10px 0}
+.dn{fill:currentColor}.dn .fa{opacity:.5}.dn .ac{fill:var(--hl)}.dn .ho{fill:color-mix(in srgb,var(--hl) 45%,var(--on))}.dn .ey,.dn .bg{fill:var(--day)}
+.dw,.dino dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.dw b{display:block;font-size:32px;font-stretch:72%;font-weight:800;line-height:1.05}.dw span,.dino dt{font-size:14px;opacity:.85}
+.dino dl{margin-top:14px;padding-top:14px;border-top:2px solid color-mix(in srgb,var(--on) 30%,transparent)}
+.dino dd{margin:0;font-weight:700}.dino dd small{display:block;font-weight:400;font-size:14px}
+.dino p{margin:14px 0 0}
 .vbtn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid color-mix(in srgb,var(--on) 40%,transparent);font-weight:700;white-space:nowrap}
 .vbtn:hover{background:var(--on);color:var(--day)}
 @keyframes inL{from{transform:translateX(-36px);opacity:0}to{transform:none;opacity:1}}
@@ -390,7 +410,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       defs[local].forEach((f, i) => { const v = vals[i]; if (f[1] === 1) u8(v); else if (f[1] === 2) u16(v); else u32(v); });
     }
     const sets = [];
-    for (const e of w.ex) for (const s of e.sets) sets.push({ cat: e.cat == null ? 65534 : e.cat, kg: +s.kg || 0, r: Math.max(0, Math.round(+s.r || 0)), t: +s.t || w.end });
+    for (const e of w.ex) for (const s of e.sets) sets.push({ ...(g.fitName ? g.fitName(e, +s.kg || 0) : { cat: e.cat == null ? 65534 : e.cat, sub: INV16 }), kg: +s.kg || 0, r: Math.max(0, Math.round(+s.r || 0)), t: +s.t || w.end });
     sets.sort((a, b) => a.t - b.t);
     let prev = 0;
     for (const s of sets) {
@@ -410,14 +430,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
     let idx = 0, last = start;
     for (const s of sets) {
       if (s.start > last) rec(2, [ts(s.start), s.start - last, INV16, INV16, 0, ts(last), INV16, INV16, INV16, idx++]);
-      rec(2, [ts(s.end), s.end - s.start, s.r, Math.round(s.kg * 16), 1, ts(s.start), s.cat, INV16, 1, idx++]);
+      rec(2, [ts(s.end), s.end - s.start, s.r, Math.round(s.kg * 16), 1, ts(s.start), s.cat, s.sub, 1, idx++]);
       last = s.end;
     }
     rec(1, [ts(end), 0, 4]);
     def(3, 19, [[253, 4, UINT32], [0, 1, ENUM], [1, 1, ENUM], [2, 4, UINT32], [7, 4, UINT32], [8, 4, UINT32], [254, 2, UINT16], [25, 1, ENUM], [39, 1, ENUM]]);
     rec(3, [ts(end), 9, 1, ts(start), elapsed, elapsed, 0, 10, 20]);
-    def(4, 18, [[253, 4, UINT32], [0, 1, ENUM], [1, 1, ENUM], [2, 4, UINT32], [5, 1, ENUM], [6, 1, ENUM], [7, 4, UINT32], [8, 4, UINT32], [25, 2, UINT16], [26, 2, UINT16], [254, 2, UINT16]]);
-    rec(4, [ts(end), 8, 1, ts(start), 10, 20, elapsed, elapsed, 0, 1, 0]);
+    def(4, 18, [[253, 4, UINT32], [0, 1, ENUM], [1, 1, ENUM], [2, 4, UINT32], [5, 1, ENUM], [6, 1, ENUM], [7, 4, UINT32], [8, 4, UINT32], [25, 2, UINT16], [26, 2, UINT16], [254, 2, UINT16], [192, 1, UINT8], [193, 1, UINT8]]);
+    rec(4, [ts(end), 8, 1, ts(start), 10, 20, elapsed, elapsed, 0, 1, 0, w.feel ? (w.feel - 1) * 25 : 255, w.rpe ? w.rpe * 10 : 255]);
     def(5, 34, [[253, 4, UINT32], [0, 4, UINT32], [1, 2, UINT16], [2, 1, ENUM], [3, 1, ENUM], [4, 1, ENUM], [5, 4, UINT32]]);
     const tz = -new Date(end).getTimezoneOffset() * 60;
     rec(5, [ts(end), elapsed, 1, 0, 26, 1, ts(end) + tz]);
@@ -569,6 +589,245 @@ const LIB={};
 ['cable_crunch','Crunches en polea','cablecrunch',6,'Abdomen',1,'De rodillas, cuerda junto a la cabeza. Enrolla la columna llevando los codos a los muslos; la cadera no se mueve.'],
 ['ab_wheel','Rueda abdominal','abwheel',5,'Abdomen',2,'Desde rodillas, rueda hacia delante con la pelvis retrovertida y sin hundir la zona lumbar.']
 ].forEach(x=>LIB[x[0]]={k:x[0],n:x[1],f:x[2],cat:x[3],g:x[4].split(','),lv:x[5],cue:x[6]});
+
+/* Nombre exacto en Garmin: clave → [categoría, ejercicio] o [categoría, sin peso, con peso], del SDK oficial FIT 21.223. null = Garmin no tiene ese ejercicio y va solo la categoría. */
+const GAR={bb_bench:[0,1],db_bench:[0,6],inc_bb:[0,8],inc_db:[0,9],inc_smith:[0,10],mach_press:[0,null],dips:[30,2,40],pushup_w:[22,77,40],cable_fly:[9,0],db_fly:[9,2],pec_deck:[9,null],low_cross:[9,0],
+ez_curl:[7,38],bb_curl:[7,3],inc_curl:[7,22],cable_curl:[7,8],hammer:[7,16],preacher:[7,19],seat_curl:[7,33],conc_curl:[7,44],
+w_pullup:[21,38,24],pullup:[21,38,24],lat_neutral:[21,13],lat_wide:[21,25],bb_row:[23,45],cs_row:[23,40],db_row:[23,13],t_row:[23,28],cable_row:[23,18],straight_pd:[21,20],db_pullover:[21,8],face_pull:[23,5],rear_fly:[14,3],
+skull:[30,13],cg_bench:[0,4],oh_ext:[30,5],pushdown:[30,39],kickback:[30,6],ohp:[24,25],db_ohp:[24,24],lat_raise:[14,34],
+squat:[28,6],front_sq:[28,8],goblet:[28,37],leg_press:[28,0],rdl:[8,23],deadlift:[8,0],good_morning:[15,2],hip_thrust:[10,1],bulgarian:[17,18],lunge:[17,77],
+seated_lc:[15,0,1],lying_lc:[15,0,1],leg_ext:[6,33,34],calf_stand:[1,18,19],calf_seat:[1,6,7],calf_press:[1,18,19],hlr:[16,1,2],hkr:[16,0,19],cable_crunch:[6,28],ab_wheel:[5,18,19]};
+self.fitName=(e,kg)=>{const k=e.k||Object.keys(LIB).find(x=>LIB[x].n===e.n),g=GAR[k];if(!g)return{cat:e.cat==null?65534:e.cat,sub:65535};const v=kg>0&&g.length>2?g[2]:g[1];return{cat:g[0],sub:v==null?65535:v}};
+
+/* ---------- Dinosaurios: [nombre, toneladas aproximadas, época, continente actual de los fósiles, dieta (c/h/o), silueta, comentario] ----------
+   Las masas son estimaciones: según el método, varían a menudo un 30 % o más. */
+const TI='Triásico superior',JI='Jurásico inferior',JM='Jurásico medio',JS='Jurásico superior',CI='Cretácico inferior',CS='Cretácico superior';
+const AN='Norteamérica',AS='Sudamérica',EU='Europa',ASI='Asia',AF='África',OC='Oceanía',ANT='Antártida';
+const DINO=[
+['Protoceratops',.1,CS,ASI,'h','proto','Hay un fósil en el que aparece enzarzado con un Velociraptor: murieron en plena pelea.'],
+['Deinonychus',.1,CI,AN,'c','raptor','Su estudio en los años 60 cambió la imagen de los dinosaurios: de reptiles lentos a animales ágiles.'],
+['Struthiomimus',.2,CS,AN,'o','ornitho','Su nombre significa «imitador del avestruz», y era uno de los dinosaurios más rápidos.'],
+['Anzu',.3,CS,AN,'o','ovi','Con cresta, pico y plumas, lo apodaron «el pollo del infierno».'],
+['Herrerasaurus',.3,TI,AS,'c','thero','Uno de los dinosaurios más antiguos que se conocen, de hace unos 231 millones de años.'],
+['Scelidosaurus',.3,JI,EU,'h','nodo','Uno de los primeros dinosaurios acorazados. Se describió en 1861 a partir de un esqueleto casi completo.'],
+['Thescelosaurus',.3,CS,AN,'h','orni','Convivió con el Tyrannosaurus justo antes de la gran extinción.'],
+['Dilophosaurus',.4,JI,AN,'c','dilo','Tenía dos crestas en la cabeza. Lo de escupir veneno es un invento del cine.'],
+['Utahraptor',.4,CI,AN,'c','raptor','El mayor de los «raptores»: su garra curva del pie pasaba de los 20 cm.'],
+['Gallimimus',.4,CS,ASI,'o','ornitho','Tenía pico sin dientes y patas de corredor; se le calculan más de 40 km/h.'],
+['Pachycephalosaurus',.5,CS,AN,'h','pachy','El hueso de su cúpula craneal alcanzaba unos 25 cm de grosor.'],
+['Cryolophosaurus',.5,JI,ANT,'c','cryo','Hallado en la Antártida. Por su cresta en forma de tupé lo apodaron «Elvisaurus».'],
+['Australovenator',.5,CS,OC,'c','thero','Uno de los depredadores mejor conocidos de Australia, con grandes garras en las manos.'],
+['Alioramus',.6,CS,ASI,'c','rex','Pariente esbelto del Tyrannosaurus, con hocico largo y una fila de bultos sobre la nariz.'],
+['Ceratosaurus',.6,JS,AN,'c','cerato','Llevaba un cuerno sobre la nariz y convivió con el Allosaurus.'],
+['Aucasaurus',.7,CS,AS,'c','carno','Pariente del Carnotaurus, con brazos casi inútiles. Se conoce por un esqueleto muy completo.'],
+['Monolophosaurus',.7,JM,ASI,'c','cryo','Una única cresta hueca le recorría el hocico de punta a punta.'],
+['Mantellisaurus',.8,CI,EU,'h','iguan','Durante décadas se confundió con un Iguanodon pequeño.'],
+['Europasaurus',.8,JS,EU,'h','brachio','Un saurópodo enano: vivía en islas y evolucionó hasta hacerse pequeño.'],
+['Magyarosaurus',.9,CS,EU,'h','titan','Otro gigante en miniatura: habitó una isla en lo que hoy es Transilvania.'],
+['Nothronychus',.9,CS,AN,'h','theri','Un terópodo que se hizo vegetariano, con barriga ancha y garras largas.'],
+['Irritator',1,CI,AS,'c','bary','Lo llamaron así por la irritación de los científicos al ver que habían falseado su cráneo con yeso.'],
+['Kentrosaurus',1,JS,AF,'h','kentro','Placas delante y púas detrás. Movía la cola armada con mucha fuerza.'],
+['Tenontosaurus',1,CI,AN,'h','iguan','Se han hallado dientes de Deinonychus junto a sus restos: era presa habitual.'],
+['Megaraptor',1,CS,AS,'c','thero','Su garra de más de 30 cm se atribuyó al pie; en realidad era de la mano.'],
+['Majungasaurus',1.1,CS,AF,'c','carno','Vivió en Madagascar y hay huesos con marcas de que practicaba el canibalismo.'],
+['Megalosaurus',1.2,JM,EU,'c','thero','Fue el primer dinosaurio con nombre científico, en 1824.'],
+['Borealopelta',1.3,CI,AN,'h','nodo','Su fósil conserva la piel y restos de pigmento: era rojizo por arriba y claro por abajo.'],
+['Einiosaurus',1.3,CS,AN,'h','eini','Su cuerno nasal se curvaba hacia delante como un abrelatas.'],
+['Neovenator',1.4,CI,EU,'c','thero','Cazaba en la actual isla de Wight, en Inglaterra.'],
+['Yutyrannus',1.4,CI,ASI,'c','yuty','El mayor animal con plumas confirmadas en el fósil: medía unos 9 metros.'],
+['Baryonyx',1.5,CI,EU,'c','bary','Se encontraron escamas de pez en su estómago. También hay restos suyos en España.'],
+['Nasutoceratops',1.5,CS,AN,'h','nasuto','Sus cuernos se curvaban hacia delante, como los de un toro.'],
+['Sauropelta',1.5,CI,AN,'h','nodo','Grandes púas le protegían el cuello, y su cola era larguísima.'],
+['Carnotaurus',1.6,CS,AS,'c','carno','El «toro carnívoro»: tenía cuernos sobre los ojos y brazos diminutos.'],
+['Skorpiovenator',1.7,CS,AS,'c','carno','Su nombre, «cazador de escorpiones», viene de los que abundaban en la excavación.'],
+['Lufengosaurus',1.7,JI,ASI,'h','prosau','En una de sus costillas se halló colágeno conservado casi 200 millones de años.'],
+['Albertosaurus',1.7,CS,AN,'c','rex','Un yacimiento con numerosos ejemplares juntos sugiere que quizá vivía en grupo.'],
+['Chasmosaurus',1.8,CS,AN,'h','chasmo','Tenía dos enormes huecos en el hueso de su gola, que la hacían más ligera.'],
+['Styracosaurus',1.9,CS,AN,'h','styra','Una corona de largas púas en la gola y un gran cuerno en la nariz.'],
+['Pinacosaurus',1.9,CS,ASI,'h','anky','Se han hallado grupos de crías que murieron juntas, probablemente bajo la arena.'],
+['Allosaurus',2,JS,AN,'c','thero','El gran depredador del Jurásico. Un ejemplar llamado «Big Al» tenía 19 huesos con lesiones.'],
+['Torvosaurus',2,JS,AN,'c','thero','También aparece en Portugal, donde fue uno de los mayores cazadores de Europa.'],
+['Gigantoraptor',2,CS,ASI,'o','ovi','Parecía un pájaro sin capacidad de volar del tamaño de un rinoceronte.'],
+['Polacanthus',2,CI,EU,'h','nodo','Llevaba un gran escudo óseo de una pieza sobre las caderas.'],
+['Miragaia',2,JS,EU,'h','stego','Un estegosaurio portugués con 17 vértebras en el cuello, más que muchos saurópodos.'],
+['Ouranosaurus',2.2,CI,AF,'h','ourano','Tenía una vela en el lomo y vivió en lo que hoy es Níger.'],
+['Centrosaurus',2.3,CS,AN,'h','centro','En Canadá hay un yacimiento con miles de ejemplares ahogados en una crecida.'],
+['Euoplocephalus',2.4,CS,AN,'h','anky','Hasta los párpados los tenía acorazados.'],
+['Gorgosaurus',2.4,CS,AN,'c','rex','En 2023 se describió un joven con dos crías de dinosaurio en el estómago.'],
+['Gryposaurus',2.5,CS,AN,'h','hadro','Un «pico de pato» con la nariz arqueada, como romana.'],
+['Tarchia',2.5,CS,ASI,'h','anky','Su nombre significa «el del cerebro», aunque su cerebro era más bien pequeño.'],
+['Amargasaurus',2.6,CI,AS,'h','amarga','Dos filas de largas espinas le recorrían el cuello.'],
+['Daspletosaurus',2.7,CS,AN,'c','rex','Tiene marcas de mordiscos en la cara: se peleaban entre ellos.'],
+['Muttaburrasaurus',2.8,CI,OC,'h','iguan','Uno de los dinosaurios australianos más completos, con un hocico hinchado.'],
+['Corythosaurus',2.9,CS,AN,'h','cory','Su cresta en forma de casco era hueca y servía de caja de resonancia.'],
+['Edmontonia',3,CS,AN,'h','nodo','Sin maza en la cola: se defendía con las púas de los hombros.'],
+['Maiasaura',3,CS,AN,'h','hadro','La «lagarta buena madre»: se hallaron sus nidos con crías cuidadas.'],
+['Suchomimus',3,CI,AF,'c','bary','Hocico de cocodrilo, ideal para pescar en los ríos del actual Níger.'],
+['Shunosaurus',3,JM,ASI,'h','shuno','Un saurópodo con una maza en la punta de la cola.'],
+['Olorotitan',3.1,CS,ASI,'h','cory','El «cisne gigante» tenía una cresta en forma de hacha.'],
+['Lambeosaurus',3.2,CS,AN,'h','cory','Su cresta hueca cambiaba de forma con la edad.'],
+['Parasaurolophus',3.3,CS,AN,'h','para','Su cresta tubular, de casi un metro y medio, sonaba como un trombón.'],
+['Vulcanodon',3.5,JI,AF,'h','diplo','Uno de los primeros saurópodos; apareció entre rocas volcánicas.'],
+['Iguanodon',3.5,CI,EU,'h','iguan','El segundo dinosaurio con nombre. Al principio le pusieron el pulgar en la nariz, como un cuerno.'],
+['Euhelopus',3.6,CI,ASI,'h','brachio','Fue el primer saurópodo descrito en China.'],
+['Pachyrhinosaurus',3.6,CS,AN,'h','rhino','En vez de cuerno llevaba una gran masa ósea en la nariz. Vivió hasta en Alaska.'],
+['Hypacrosaurus',3.7,CS,AN,'h','cory','Se conocen sus huevos y embriones: las crías crecían muy deprisa.'],
+['Nigersaurus',4,CI,AF,'h','niger','Más de 500 dientes en un hocico recto como una aspiradora.'],
+['Wuerhosaurus',4,CI,ASI,'h','stego','Uno de los últimos estegosaurios.'],
+['Mapusaurus',4.3,CS,AS,'c','carcha','Se hallaron varios juntos: quizá se reunían para cazar gigantes.'],
+['Tarbosaurus',4.5,CS,ASI,'c','rex','El primo asiático del Tyrannosaurus, con brazos aún más cortos.'],
+['Stegosaurus',4.6,JS,AN,'h','stego','Las púas de su cola se llaman «thagomizer», un nombre tomado de una viñeta cómica.'],
+['Edmontosaurus',4.8,CS,AN,'h','hadro','Se han hallado «momias» con la piel, y una cresta carnosa en la cabeza.'],
+['Therizinosaurus',5,CS,ASI,'h','theri','Sus garras, de más de medio metro, son las más largas de cualquier animal terrestre.'],
+['Charonosaurus',5,CS,ASI,'h','para','Pariente del Parasaurolophus, hallado a orillas del río Amur.'],
+['Dacentrurus',5,JS,EU,'h','kentro','Uno de los mayores estegosaurios, con restos en España y Portugal.'],
+['Epachthosaurus',5.1,CS,AS,'h','titan','Un titanosaurio patagónico conocido por un esqueleto casi completo sin la cabeza.'],
+['Acrocanthosaurus',5.2,CI,AN,'c','acro','Tenía altas espinas en el lomo que formaban una cresta musculosa.'],
+['Torosaurus',5.5,CS,AN,'h','toro','Uno de los cráneos más largos de un animal terrestre: más de 2,5 metros.'],
+['Ankylosaurus',6,CS,AN,'h','anky','El mazo de su cola podía romper huesos.'],
+['Carcharodontosaurus',6.3,CS,AF,'c','carcha','El «lagarto de dientes de tiburón» del norte de África.'],
+['Deinocheirus',6.4,CS,ASI,'o','deino','Durante casi 50 años solo se conocieron sus enormes brazos. Luego se vio que tenía joroba y pico.'],
+['Saltasaurus',6.9,CS,AS,'h','titan','Fue la prueba de que algunos saurópodos llevaban armadura en la piel.'],
+['Barapasaurus',7,JI,ASI,'h','diplo','Hallado en la India. Su nombre significa «lagarto de patas grandes».'],
+['Giganotosaurus',7.2,CS,AS,'c','carcha','Rival en tamaño del Tyrannosaurus, vivió unos 30 millones de años antes.'],
+['Spinosaurus',7.4,CS,AF,'c','spino','El carnívoro más largo que se conoce. Pasaba mucho tiempo en el agua y comía peces.'],
+['Triceratops',8,CS,AN,'h','trike','Sus cuernos rondaban el metro. Hay fósiles con marcas de peleas con el Tyrannosaurus.'],
+['Tyrannosaurus',8.4,CS,AN,'c','rex','Con la mordida más potente de un animal terrestre, trituraba huesos.'],
+['Omeisaurus',9,JM,ASI,'h','mamen','Casi la mitad de su longitud era cuello.'],
+['Malawisaurus',10,CI,AF,'h','titan','Uno de los titanosaurios africanos mejor conocidos.'],
+['Cetiosaurus',11,JM,EU,'h','diplo','Al descubrirlo creyeron que era un animal marino: su nombre significa «lagarto ballena».'],
+['Ledumahadi',12,JI,AF,'h','prosau','Su nombre significa «un trueno gigante al amanecer» en sesotho.'],
+['Diplodocus',12.5,JS,AN,'h','diplo','Quizá usaba su larguísima cola como un látigo.'],
+['Shantungosaurus',13,CS,ASI,'h','hadro','El mayor de los «picos de pato»: más pesado que muchos saurópodos.'],
+['Mamenchisaurus',14,JS,ASI,'h','mamen','Uno de los cuellos más largos de la historia: en alguna especie pudo rondar los 15 metros.'],
+['Ampelosaurus',15,CS,EU,'h','titan','El «lagarto de los viñedos», hallado entre las viñas del sur de Francia.'],
+['Jobaria',16,JM,AF,'h','cama','Se conserva más del 90 % de su esqueleto. Vivió en el actual Níger.'],
+['Camarasaurus',18,JS,AN,'h','cama','El saurópodo más común del Jurásico norteamericano, con dientes en forma de cuchara.'],
+['Diamantinasaurus',20,CS,OC,'h','titan','Un titanosaurio australiano. En 2025 se describió el contenido de su estómago: plantas casi sin masticar.'],
+['Apatosaurus',21.5,JS,AN,'h','cama','Robusto primo del Diplodocus. Durante un siglo se dijo que el Brontosaurus era él.'],
+['Giraffatitan',23.3,JS,AF,'h','brachio','Su esqueleto de Berlín, de más de 13 metros de alto, es el mayor montado con huesos en gran parte reales.'],
+['Brachiosaurus',28.7,JS,AN,'h','brachio','Patas delanteras más largas que las traseras: comía de las copas de los árboles.'],
+['Turiasaurus',30,JS,EU,'h','cama','El gigante de Teruel: uno de los animales terrestres más grandes de Europa.']
+].map(x=>({n:x[0],t:x[1],e:x[2],c:x[3],d:x[4],f:x[5],x:x[6]}));
+const MA={[TI]:'hace 237-201 millones de años',[JI]:'hace 201-174 millones de años',[JM]:'hace 174-161 millones de años',[JS]:'hace 161-143 millones de años',[CI]:'hace 143-100 millones de años',[CS]:'hace 100-66 millones de años'};
+const DIET={c:'Carnívoro',h:'Herbívoro',o:'Omnívoro'};
+
+/* Siluetas: cada parte es una cadena de puntos [x, y, radio] que se convierte en un contorno suave. Mira a la derecha, suelo en y=140. */
+const blob=(c,cls)=>{
+  const n=c.length,L=[],R=[];
+  c.forEach((p,i)=>{const a=c[Math.max(0,i-1)],b=c[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
+    L.push([p[0]-dy/l*p[2],p[1]+dx/l*p[2]]);R.push([p[0]+dy/l*p[2],p[1]-dx/l*p[2]])});
+  const e=c[n-1],q=c[n-2],l=Math.hypot(e[0]-q[0],e[1]-q[1])||1;
+  const P=[...L,[e[0]+(e[0]-q[0])/l*e[2],e[1]+(e[1]-q[1])/l*e[2]],...R.reverse()],m=P.length,r=v=>Math.round(v*10)/10;
+  let s=`M${r(P[0][0])} ${r(P[0][1])}`;
+  for(let i=0;i<m;i++){const a=P[(i+m-1)%m],b=P[i],d=P[(i+1)%m],f=P[(i+2)%m];
+    s+=`C${r(b[0]+(d[0]-a[0])/6)} ${r(b[1]+(d[1]-a[1])/6)} ${r(d[0]-(f[0]-b[0])/6)} ${r(d[1]-(f[1]-b[1])/6)} ${r(d[0])} ${r(d[1])}`}
+  return `<path d="${s}Z"${cls?` class="${cls}"`:''}/>`;
+};
+const poly=(p,cls)=>`<path d="M${p.map(q=>q.join(' ')).join('L')}Z"${cls?` class="${cls}"`:''}/>`;
+const eye=(x,y,r=1.8)=>`<circle cx="${x}" cy="${y}" r="${r}" class="ey"/>`;
+const move=(c,dx,dy=0)=>c.map(p=>[p[0]+dx,p[1]+dy,p[2]]);
+/* púas o placas a lo largo de una línea: [x,y] base, alto, ancho, inclinación */
+const spikes=(a,cls)=>a.map(([x,y,h,w,t=0])=>poly([[x-w/2,y+3],[x+t,y-h],[x+w/2,y+3]],cls)).join('');
+const plates=a=>a.map(([x,y,h,w])=>poly([[x-w*.25,y+4],[x-w/2,y-h*.45],[x,y-h],[x+w/2,y-h*.45],[x+w*.25,y+4]],'ac')).join('');
+const leg=(x,y,r,h=140)=>[[x,y,r],[x-1,(y+h)/2,r*.72],[x+1,h-9,r*.55],[x+3,h-3,r*.62]];
+
+function theroD(o={}){
+  const k=o.k||1,hd=o.head||[[176,38,11],[190,31,11],[206,33,8.5],[219,37,5]];
+  const L=[[106,72,14*k],[118,94,9*k],[106,113,5],[110,130,4],[122,137,3.2]];
+  const arm=o.arm||[[148,76,5],[157,86,3.4],[166,85,2.4]];
+  return (o.back||'')+blob(move(L,14,0),'fa')+blob([[4,58,1],[34,60,4],[66,63,8],[94,65,15*k],[122,66,18*k],[146,62,16*k],[163,50,11]].concat(hd))
+    +blob(L)+blob(arm)+(o.top||'')+(o.eye||eye(194,28));
+}
+const REXH=[[174,38,13],[189,30,14],[206,32,12],[220,36,8]];
+function sauro(o={}){
+  const neck=o.neck||[[160,66,12],[182,50,8],[202,36,6],[216,27,5],[227,28,5.5],[236,31,3.5]];
+  const tail=o.tail||[[2,104,1],[22,98,2],[46,86,5],[68,76,10]];
+  const f=o.front||74,h=o.hind||78;
+  return (o.back||'')+blob(leg(100,h,11),'fa')+blob(leg(152,f,10),'fa')+blob([...tail,[92,o.hy||72,20],[118,o.my||74,24],[142,o.sy||72,20],...neck])
+    +blob(leg(86,h,12))+blob(leg(140,f,11))+(o.top||'')+eye(...(o.eye||[227,26]),1.4);
+}
+function quad(o={}){ /* ornitópodos a cuatro patas */
+  return (o.back||'')+blob(leg(104,80,12),'fa')+blob([[158,80,6],[164,106,4],[164,132,3.4],[168,138,3]],'fa')
+    +blob([[4,86,1],[30,80,5],[60,74,10],[90,72,18],[118,74,20],[146,72,16],[166,58,10],[182,44,9]].concat(o.head||[[196,40,9],[212,46,6],[224,50,5.5]]))
+    +blob([[92,82,16],[98,104,9],[88,122,5.5],[92,136,5]])+blob([[148,84,7],[154,108,4.5],[152,132,3.6],[157,138,3]])+(o.top||'')+eye(...(o.eye||[197,36]),1.6);
+}
+function cera(o={}){
+  const fr=o.frill||[[176,72],[150,58],[148,34],[164,22],[184,34],[192,58]];
+  return blob(leg(88,92,11),'fa')+blob(leg(152,94,10),'fa')+blob([[8,112,1.5],[30,98,6],[56,88,14],[86,82,24],[118,82,26],[146,84,20],[168,80,15]])
+    +blob(leg(74,92,13))+blob(leg(138,96,11))+(o.back||'')+poly(fr,'ac')+(o.edge||'')
+    +blob([[172,72,15],[192,78,13],[208,86,9],[219,96,4]])+(o.horns||'')+eye(190,72);
+}
+const horn=(x,y,x2,y2,w=7)=>poly([[x-w/2,y+w/3],[x2,y2],[x+w/2,y+w/2]],'ho');
+function armor(o={}){
+  const pts=[[62,82],[78,75],[94,71],[110,70],[126,72],[142,77],[156,84]];
+  return blob(leg(86,104,10),'fa')+blob(leg(148,106,9),'fa')+blob((o.tail||[[6,96,2],[28,96,4],[50,94,9]]).concat([[76,92,19],[106,90,23],[136,94,20],[162,98,13],[182,98,11],[198,104,7],[205,108,5]]))
+    +blob(leg(72,106,11))+blob(leg(134,108,10))+(o.club?blob([[0,95,5],[8,95,9],[20,96,6]],'ac'):'')
+    +spikes(pts.map(p=>[p[0],p[1],o.h||8,11,-3]),'ac')+(o.top||'')+eye(188,95);
+}
+function stegoD(o={}){
+  return blob(leg(98,84,11),'fa')+blob(leg(152,98,8),'fa')+(o.pl||'')+blob([[4,92,1.5],[28,88,4],[54,78,9],[80,72,18],[106,72,23],[132,82,19],[154,96,11],[174,106,7],[190,110,6],[202,113,3.5]])
+    +blob(leg(84,84,13))+blob(leg(140,100,9))+(o.tl||spikes([[12,90,20,6,-8],[24,87,20,6,-6]],'ho'))+eye(190,107,1.4);
+}
+const NECKUP=[[158,62,13],[172,42,9],[184,22,7],[194,8,5.5],[204,6,6],[213,10,4]];
+const FIGD={
+  thero:()=>theroD(),
+  rex:()=>theroD({k:1.12,head:REXH,arm:[[152,74,4],[159,82,2.6],[165,81,1.8]],eye:eye(193,25)}),
+  carcha:()=>theroD({k:1.12,head:[[174,38,12],[190,29,12],[208,30,10],[225,36,5.5]],eye:eye(195,25)}),
+  acro:()=>theroD({k:1.1,back:blob([[60,58,5],[90,48,10],[122,44,13],[150,44,10],[172,34,6]],'ac')}),
+  yuty:()=>theroD({k:1.05,head:REXH,back:spikes([[20,58,8,9,-7],[36,58,10,10,-8],[52,58,11,10,-8],[70,56,12,11,-9],[88,52,12,11,-9],[106,50,12,11,-9],[124,49,12,11,-9],[142,48,12,11,-9],[156,42,12,11,-9],[168,32,11,10,-8],[178,24,9,9,-7]],'ac'),eye:eye(193,25)}),
+  dilo:()=>theroD({k:.8,top:poly([[186,24],[186,8],[200,10],[212,26]],'ac')}),
+  cryo:()=>theroD({k:.95,top:poly([[186,24],[184,8],[192,12],[198,6],[202,24]],'ac')}),
+  cerato:()=>theroD({k:.95,top:horn(209,27,215,10,9)+horn(195,22,196,13,7)}),
+  carno:()=>theroD({k:1,head:[[174,36,12],[188,28,12],[201,31,11],[212,35,7]],arm:[[150,74,3.4],[155,80,2],[158,82,1.4]],top:horn(188,19,182,4,9)+horn(196,20,196,4,8),eye:eye(194,26)}),
+  bary:()=>theroD({head:[[176,40,10],[190,34,9],[208,38,5.5],[228,42,3.8],[236,43,3.4]],arm:[[148,76,6],[158,90,4.4],[170,92,3],[178,98,1.6]],eye:eye(193,31)}),
+  spino:()=>theroD({head:[[176,42,10],[190,36,9],[208,40,5.5],[228,44,3.8],[236,45,3.4]],arm:[[148,76,6],[158,90,4.4],[170,92,3],[178,98,1.6]],back:poly([[72,58],[80,30],[94,10],[112,2],[130,6],[146,22],[156,48],[120,60]],'ac'),eye:eye(193,33)}),
+  raptor:()=>theroD({k:.78,head:[[174,40,8],[188,34,7.5],[204,37,5],[216,40,3]],arm:[[146,72,5],[156,86,4],[170,80,3],[180,86,1.8]],
+    back:poly([[4,58],[2,44],[30,50],[60,56],[40,66],[10,68]],'ac'),top:poly([[146,72],[152,92],[140,100],[164,96],[180,84],[168,78]],'ac')+poly([[122,132],[134,122],[131,136]],'ho'),eye:eye(190,32)}),
+  ornitho:()=>theroD({k:.8,head:[[166,34,6],[174,16,5],[186,10,6],[200,13,3.2],[208,15,2]],arm:[[146,72,4.4],[156,86,3],[168,90,2.2]],back:poly([[4,58],[4,46],[36,52],[60,60],[34,66],[8,68]],'ac'),eye:eye(187,8)}),
+  ovi:()=>theroD({k:.95,head:[[166,34,7],[174,18,6],[188,14,8],[200,19,5]],arm:[[146,72,5],[156,88,4],[170,84,3],[178,90,1.8]],back:poly([[4,58],[0,42],[28,50],[58,58],[36,66],[8,72]],'ac'),top:poly([[182,9],[186,-2],[198,2],[198,13]],'ac')+poly([[146,72],[150,96],[138,104],[164,98],[178,88],[166,80]],'ac'),eye:eye(190,13)}),
+  deino:()=>theroD({k:1.15,head:[[168,34,8],[178,18,7],[192,14,8],[210,20,5.5],[222,23,5]],arm:[[146,76,7],[158,94,5],[174,96,3.6],[184,104,2]],back:poly([[74,56],[90,28],[110,14],[128,18],[146,42],[120,60]],'ac'),eye:eye(192,11)}),
+  theri:()=>blob([[118,78,15],[126,102,10],[116,120,7],[120,133,5],[132,138,3.4]],'fa')+blob([[36,92,1.5],[56,88,7],[80,80,19],[108,68,26],[134,50,17],[150,34,9],[164,18,6.5],[178,12,6.5],[190,15,3.6]])
+    +blob([[96,86,16],[104,106,11],[94,122,7],[98,134,5.4],[110,138,3.6]])+blob([[138,54,8],[150,74,6],[168,78,4.6]])+[[176,72],[180,80],[176,88]].map(([x,y])=>poly([[164,y-4],[x+34,y+18],[166,y+2]],'ho')).join('')+eye(179,10,1.6),
+  prosau:()=>blob([[120,82,13],[126,106,8],[122,128,5.5],[128,137,5]],'fa')+blob([[4,98,1.5],[32,90,6],[62,80,12],[92,72,20],[122,66,20],[146,54,13],[166,36,8],[184,22,6],[198,18,6],[210,22,3.5]])
+    +blob([[100,84,16],[108,106,10],[100,126,6.5],[106,136,6]])+blob([[142,66,7],[152,88,4.8],[158,104,3.4],[166,110,2.4]])+eye(199,16,1.5),
+  diplo:()=>sauro({tail:[[0,82,.8],[22,86,1.5],[46,80,4],[68,74,9]],neck:[[160,68,11],[182,58,7],[204,48,5.4],[220,42,4.6],[230,43,4.8],[238,46,3]],eye:[230,41]}),
+  shuno:()=>sauro({tail:[[10,92,3],[24,92,3.4],[46,84,6],[68,76,11]],back:blob([[2,92,5],[12,92,6.5],[22,92,4]],'ac')}),
+  mamen:()=>sauro({tail:[[14,104,1],[32,98,3],[54,88,7],[74,78,12]],neck:[[158,64,11],[176,46,7],[194,30,5.4],[212,16,4.6],[224,8,4.4],[232,8,4.8],[239,11,3]],eye:[232,6]}),
+  cama:()=>sauro({tail:[[8,108,1.4],[28,98,4],[50,86,8],[70,76,13]],neck:[[160,60,13],[176,44,9],[190,28,7.4],[204,18,7.4],[217,23,5]],eye:[206,15]}),
+  titan:()=>sauro({tail:[[8,106,1.4],[28,96,4],[50,86,8],[70,76,13]],neck:[[160,64,13],[180,50,9],[198,36,7],[212,28,6],[224,32,4]],eye:[213,26],top:[[84,58],[98,54],[112,56],[126,54],[92,68],[106,66],[120,67],[134,64]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" class="ac"/>`).join('')}),
+  brachio:()=>sauro({tail:[[20,110,1.4],[38,100,4],[58,90,8],[76,82,13]],hy:78,my:72,sy:62,hind:84,front:66,neck:NECKUP,eye:[204,4]}),
+  amarga:()=>sauro({back:spikes([[150,52,26,7,-10],[160,50,30,6,-10],[170,46,32,6,-10],[180,42,30,6,-10],[190,38,26,6,-9],[200,32,20,5,-8],[210,27,13,5,-6]],'ac'),neck:[[160,66,12],[182,52,8],[202,40,6],[216,33,5],[227,33,5.5],[236,37,3.5]],eye:[227,31]}),
+  niger:()=>sauro({neck:[[160,70,11],[180,70,7],[198,78,5.4],[212,86,5],[222,96,5],[226,104,6]],eye:[218,88]}),
+  hadro:()=>quad(),
+  iguan:()=>quad({head:[[196,40,9],[212,45,7],[222,48,5]],top:horn(160,130,170,120,5)}),
+  orni:()=>theroD({k:.95,head:[[172,44,8],[184,36,7.5],[198,39,5],[206,42,3]],arm:[[146,76,4.4],[152,92,3],[160,98,2.2]],eye:eye(186,33)}),
+  pachy:()=>theroD({k:.95,head:[[170,42,8],[180,32,10],[196,36,6.5],[207,41,3.5]],arm:[[146,76,4],[153,88,2.8],[160,92,2]],top:blob([[172,28,6],[182,20,9],[194,26,5]],'ac')+spikes([[168,34,5,5,-6],[202,34,6,5,2]],'ho'),eye:eye(190,33)}),
+  ourano:()=>quad({back:poly([[34,74],[60,48],[90,30],[118,28],[142,36],[160,54],[120,66]],'ac')}),
+  cory:()=>quad({top:poly([[184,38],[180,20],[192,8],[206,14],[210,38]],'ac'),eye:[199,40]}),
+  para:()=>quad({top:blob([[208,42,5],[194,32,5.5],[172,20,5],[150,12,4],[142,11,3]],'ac'),eye:[198,40]}),
+  proto:()=>cera({frill:[[178,72],[158,62],[152,42],[164,34],[184,44],[192,62]]}),
+  trike:()=>cera({horns:horn(186,64,214,34,9)+horn(178,63,204,28,9)+horn(209,82,219,68,8)}),
+  toro:()=>cera({frill:[[176,74],[146,58],[132,26],[148,8],[176,26],[192,58]],horns:horn(186,64,214,36,9)+horn(178,63,204,30,9)+horn(209,82,217,72,7)}),
+  chasmo:()=>cera({frill:[[176,74],[146,58],[134,24],[156,12],[180,30],[192,58]],back:'',edge:'<path d="M154 28L170 34L172 52L156 48Z" class="bg"/>',horns:horn(184,64,194,46,7)+horn(209,82,216,70,7)}),
+  styra:()=>cera({back:spikes([[150,40,30,8,-20],[158,32,34,8,-14],[168,26,34,8,-6],[178,30,28,8,4]],'ho'),horns:horn(206,82,218,44,10)}),
+  centro:()=>cera({edge:horn(160,26,170,12,7)+horn(168,26,180,14,7),horns:horn(206,82,212,50,10)}),
+  eini:()=>cera({back:spikes([[160,28,30,8,-8],[170,28,30,8,0]],'ho'),horns:`<path d="M202 82Q204 56 226 60Q214 66 212 86Z" class="ho"/>`}),
+  nasuto:()=>cera({horns:`<path d="M182 66Q188 38 222 48Q200 50 192 68Z" class="ho"/><path d="M176 64Q180 32 212 38Q190 44 186 66Z" class="ho"/>`}),
+  rhino:()=>cera({edge:horn(158,28,146,12,8)+horn(168,26,176,10,8),horns:blob([[184,64,6],[198,66,9],[210,76,8]],'ho')}),
+  anky:()=>armor({club:1,top:spikes([[172,90,8,8,-8],[180,88,6,7,-5]],'ho')}),
+  nodo:()=>armor({h:9,top:spikes([[150,92,16,9,10],[162,92,16,9,10],[140,98,12,9,8]],'ho')}),
+  stego:()=>stegoD({pl:plates([[36,84,13,11],[50,76,18,15],[66,66,25,19],[85,55,31,23],[106,50,32,24],[127,60,25,20],[144,75,18,15],[158,88,12,11],[170,99,9,9]])}),
+  kentro:()=>stegoD({pl:plates([[112,50,20,15],[128,60,18,14],[143,74,14,12],[156,87,10,10],[168,98,8,8]])+spikes([[94,54,28,8,-6],[78,58,30,8,-10],[62,68,28,8,-12],[46,78,26,7,-13]],'ho')})
+};
+const dinoSvg=d=>`<g class="dn">${(FIGD[d.f]||FIGD.thero)()}</g>`;
+
+/* El más cercano en peso. Si empatan varios, el que menos veces te haya salido (y entre iguales, según la fecha del entreno). */
+function dinoFor(kg,id,seen){
+  const t=kg/1000,m=Math.min(...DINO.map(d=>Math.abs(d.t-t)));
+  const c=DINO.filter(d=>Math.abs(d.t-t)<m+.051),n=d=>(seen||[]).filter(x=>x===d.n).length,lo=Math.min(...c.map(n)),k=c.filter(d=>n(d)===lo);
+  return k[Math.floor(id/1000)%k.length];
+}
 
 /* ---------- Programas ---------- */
 const sl=(k,s,r,rir,sec)=>({k,s,r,rir,sec});
@@ -844,12 +1103,47 @@ function finish(){
   S.hist.unshift(w);
   w.ch=P[pi].rot?rotate(pi,di,w):null;
   delete S.lite[d.id];
-  save();cur=0;render();renderProg();summary(w,true);
+  const v=stats(w).vol;if(v>=50)w.dino=dinoFor(v,now,S.hist.slice(1).map(h=>h.dino)).n;
+  save();cur=0;render();renderProg();rate(w,true);
 }
 function renderHist(){
-  $('hist').innerHTML=S.hist.length?S.hist.map(w=>{const st=stats(w),f=findDay(w.day)||{p:0,d:0};return `<li><button class="hrow" data-open="${w.id}" data-day="d${f.d}"><i></i><span><b>${esc(shortDate(w.end))} · ${esc(w.pn||P[f.p].n)} · ${esc(w.dn)}</b><small>${st.sets} series · ${nf(st.vol)} kg de volumen · ${st.min} min</small></span></button><button class="del" data-del="${w.id}" aria-label="Borrar entreno">×</button></li>`}).join('')
+  $('hist').innerHTML=S.hist.length?S.hist.map(w=>{const st=stats(w),f=findDay(w.day)||{p:0,d:0};return `<li><button class="hrow" data-open="${w.id}" data-day="d${f.d}"><i></i><span><b>${esc(shortDate(w.end))} · ${esc(w.pn||P[f.p].n)} · ${esc(w.dn)}</b><small>${st.sets} series · ${nf(st.vol)} kg de volumen · ${st.min} min${w.rpe?` · esfuerzo ${w.rpe}/10`:''}</small></span></button><button class="del" data-del="${w.id}" aria-label="Borrar entreno">×</button></li>`}).join('')
   :'<li><p class="empty">Cuando pulses «Terminar entreno y guardar», el entreno aparecerá aquí con sus series, pesos y repeticiones.</p></li>';
 }
+/* Valoración al terminar, como en Garmin: sensación, esfuerzo percibido de 1 a 10 y comentario. Se guarda al tocar. */
+const FEEL=['Muy débil','Débil','Normal','Fuerte','Muy fuerte'],RPE=['Muy suave','Suave','Moderado','Algo duro','Duro','Duro','Muy duro','Muy duro','Casi máximo','Máximo'];
+const face=i=>`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M11.5 12.5v1.5M20.5 12.5v1.5M10 ${[23,22,20.5,19.5,18.5][i]}Q16 ${[16,19,20.5,23.5,27][i]} 22 ${[23,22,20.5,19.5,18.5][i]}"/></svg>`;
+const rpeTxt=v=>v?`${v}/10 · ${RPE[v-1]}`:'Sin valorar';
+let rateW=null,rateFresh=false;
+function rate(w,fresh){
+  rateW=w;rateFresh=fresh;
+  openDlg('d'+(findDay(w.day)||{d:0}).d,`<h3 id="dtitle">¿Cómo ha ido?</h3><p class="dmeta">${esc(w.dn)} · ${esc(dateOf(w.end))}</p>
+  <h4>¿Cómo te has sentido?</h4><div class="feel" role="group" aria-label="Sensación">${FEEL.map((t,i)=>`<button data-feel="${i+1}" aria-pressed="${w.feel===i+1}">${face(i)}<span>${t}</span></button>`).join('')}</div>
+  <h4>Esfuerzo percibido</h4><div class="rpe" role="group" aria-label="Esfuerzo de 1 a 10">${RPE.map((t,i)=>`<button data-rpe="${i+1}" aria-pressed="${w.rpe===i+1}" aria-label="${i+1}, ${t}">${i+1}</button>`).join('')}</div><p class="rtxt" id="rtxt" aria-live="polite">${rpeTxt(w.rpe)}</p>
+  <h4><label for="wnote">Comentario</label></h4><textarea id="wnote" rows="3" maxlength="1000" placeholder="Molestias, sueño, técnica, qué cambiar…">${esc(w.note||'')}</textarea>
+  <div class="dacts"><button class="pri" data-rdone>${fresh?'Continuar':'Guardar'}</button></div>`);
+}
+const LIFTER='<g class="dn" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M30 146H220" stroke-width="5"/><path d="M125 186L99 170L93 148M125 186L151 170L157 148" stroke-width="9"/><path d="M125 186V214" stroke-width="17"/><path d="M121 214L108 236L112 260M129 214L142 236L138 260" stroke-width="10"/><circle cx="125" cy="168" r="10" fill="currentColor" stroke="none"/></g>';
+function dinoCard(w,fresh){
+  const v=stats(w).vol,d=DINO.find(x=>x.n===w.dino)||dinoFor(v,w.id);
+  const tx=x=>x.toLocaleString('es-ES',{maximumFractionDigits:1});
+  openDlg('d'+(findDay(w.day)||{d:0}).d,`<div class="dino"><h3 id="dtitle">${fresh?'Hoy te has levantado':'Ese día te levantaste'} a un <b>${d.n}</b></h3>
+  <svg viewBox="-4 -14 256 282" role="img" aria-label="Una persona levanta un ${d.n} por encima de la cabeza">${dinoSvg(d)}${LIFTER}</svg>
+  <div class="dw"><div><b>${tx(v/1000)} t</b><span>has levantado</span></div><div><b>≈ ${tx(d.t)} t</b><span>pesaba él</span></div></div>
+  <dl><div><dt>Vivió en el</dt><dd>${d.e}<small>${MA[d.e]}</small></dd></div><div><dt>Fósiles hallados en</dt><dd>${d.c}</dd></div><div><dt>Dieta</dt><dd>${DIET[d.d]}</dd></div></dl>
+  <p>${d.x}</p></div>
+  <div class="dacts"><button class="pri" data-act="sum" data-w="${w.id}">Ver resumen del entreno</button><button data-close>Cerrar</button></div>`);
+}
+$('dlg').addEventListener('click',ev=>{
+  const f=ev.target.closest('[data-feel]'),r=ev.target.closest('[data-rpe]');
+  if(f||r){
+    const key=f?'feel':'rpe',v=+(f||r).dataset[key];rateW[key]=rateW[key]===v?0:v;save();
+    $('box').querySelectorAll(`[data-${key}]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset[key]===rateW[key]));
+    $('rtxt').textContent=rpeTxt(rateW.rpe);return;
+  }
+  if(ev.target.closest('[data-rdone]')){renderHist();if(rateFresh&&rateW.dino)dinoCard(rateW,true);else summary(rateW,rateFresh)}
+});
+$('dlg').addEventListener('input',ev=>{if(ev.target.id==='wnote'){rateW.note=ev.target.value;save()}});
 let canShare=false;
 try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.fit',{type:'application/octet-stream'})]}))}catch(e){}
 const inClaude=!!self.claude;
@@ -859,20 +1153,22 @@ function summary(w,fresh){
   openDlg('d'+f.d,`<h3 id="dtitle">${fresh?'Entreno guardado':'Entreno del '+esc(shortDate(w.end))}</h3>
   <p class="dmeta">${esc(dateOf(w.end))} · ${esc(w.pn||P[f.p].n)} · ${esc(w.dn)} · ${st.min} min</p>
   <div class="dfig"><div><b>${st.sets}</b><span>series</span></div><div><b>${nf(st.reps)}</b><span>repeticiones</span></div><div><b>${nf(st.vol)}</b><span>kg de volumen</span></div></div>
+  <h4>Valoración</h4><p class="dmeta">${w.feel?`Te sentiste: ${FEEL[w.feel-1].toLowerCase()} · `:''}Esfuerzo: ${w.rpe?rpeTxt(w.rpe):'sin valorar'}</p>${w.note?`<p class="wn">${esc(w.note)}</p>`:''}
+  <div class="dacts sm"><button data-act="rate" data-w="${w.id}">${w.rpe||w.feel||w.note?'Editar valoración':'Valorar entreno'}</button>${st.vol>=50?`<button data-act="dino" data-w="${w.id}">Ver dinosaurio</button>`:''}</div>
   <h4>Series por grupo muscular</h4>
   <div class="mbars">${st.groups.map(([g,n])=>`<div><span>${esc(g)}</span><i style="width:${n/max*100}%"></i><b>${n}</b></div>`).join('')}</div>
   ${ch}
   <h4>Ejercicios</h4>
   <ul class="dex">${w.ex.map(e=>`<li><b>${esc(e.n)}</b><span>${e.sets.map(s=>`${kgs(num(s.kg))} kg × ${num(s.r)}`).join(' · ')}</span></li>`).join('')}</ul>
   <div class="dacts">${inClaude?'':`<button class="pri" data-act="fit" data-w="${w.id}">Descargar para Garmin (.fit)</button>`}${!inClaude&&canShare?`<button data-act="share" data-w="${w.id}">Compartir .fit</button>`:''}<button data-act="copy" data-w="${w.id}">Copiar resumen</button><button data-close>Cerrar</button></div>
-  <p class="note">${inClaude?'La descarga para Garmin está en la app instalada en el móvil.':'Para pasarlo a Garmin: entra en connect.garmin.com desde el navegador, pulsa el icono de subida (la nube) y elige «Importar datos». Aparece como «Entrenamiento de fuerza» con cada serie, sus kilos y repeticiones, y Garmin calcula su mapa muscular a partir del tipo de ejercicio.'}</p>`);
+  <p class="note">${inClaude?'La descarga para Garmin está en la app instalada en el móvil.':'Para pasarlo a Garmin: entra en connect.garmin.com desde el navegador, pulsa el icono de subida (la nube) y elige «Importar datos». Aparece como «Entrenamiento de fuerza» con cada serie, sus kilos y repeticiones, y Garmin calcula su mapa muscular a partir del tipo de ejercicio. El esfuerzo y la sensación viajan en el archivo; el comentario no, porque el formato no lo admite: pégalo en las notas de la actividad.'}</p>`);
 }
 function summaryText(w){
   const st=stats(w);
-  return `Entreno · ${w.pn||''} · ${w.dn} · ${dateOf(w.end)}\n${st.sets} series · ${st.reps} repeticiones · ${nf(st.vol)} kg de volumen · ${st.min} min\nMúsculos: ${st.groups.map(g=>g[0]+' ('+g[1]+')').join(', ')}\n\n`+w.ex.map(e=>`${e.n}: ${e.sets.map(s=>`${kgs(num(s.kg))} kg × ${num(s.r)}`).join(', ')}`).join('\n');
+  return `Entreno · ${w.pn||''} · ${w.dn} · ${dateOf(w.end)}\n${st.sets} series · ${st.reps} repeticiones · ${nf(st.vol)} kg de volumen · ${st.min} min\n${w.rpe?`Esfuerzo: ${rpeTxt(w.rpe)}\n`:''}${w.feel?`Sensación: ${FEEL[w.feel-1]}\n`:''}${w.note?`Comentario: ${w.note}\n`:''}${w.dino?`Dinosaurio: ${w.dino}\n`:''}Músculos: ${st.groups.map(g=>g[0]+' ('+g[1]+')').join(', ')}\n\n`+w.ex.map(e=>`${e.n}: ${e.sets.map(s=>`${kgs(num(s.kg))} kg × ${num(s.r)}`).join(', ')}`).join('\n');
 }
 let lastFocus=null;
-function openDlg(dc,html){lastFocus=document.activeElement;$('box').dataset.day=dc;$('box').innerHTML=html;$('dlg').hidden=false;const b=$('box').querySelector('button');b&&b.focus()}
+function openDlg(dc,html){lastFocus=document.activeElement;$('box').dataset.day=dc;$('box').innerHTML=html;$('dlg').hidden=false;const b=$('box').querySelector('button');b&&b.focus({preventScroll:true});$('box').scrollTop=0}
 function closeDlg(){$('dlg').hidden=true;lastFocus&&lastFocus.focus&&lastFocus.focus()}
 const fname=w=>{const d=new Date(w.end),p=n=>String(n).padStart(2,'0');return `entreno-${w.day}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.fit`};
 function downloadFit(w){try{const u=URL.createObjectURL(new Blob([makeFit(w)],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=fname(w);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){}}
@@ -1031,6 +1327,9 @@ $('dlg').addEventListener('click',ev=>{
   const w=S.hist.find(x=>String(x.id)===b.dataset.w);if(!w)return;
   if(b.dataset.act==='fit')downloadFit(w);
   if(b.dataset.act==='share')shareFit(w);
+  if(b.dataset.act==='rate')rate(w,false);
+  if(b.dataset.act==='dino')dinoCard(w,false);
+  if(b.dataset.act==='sum')summary(w,true);
   if(b.dataset.act==='copy'){try{navigator.clipboard.writeText(summaryText(w)).then(()=>b.textContent='Copiado',()=>b.textContent='No se pudo copiar')}catch(e){b.textContent='No se pudo copiar'}}
 });
 $('pform').addEventListener('input',ev=>{const m=PF.find(x=>x[0]===ev.target.id);if(!m)return;S.prof[m[1]]=ev.target.value;save();renderProfile()});
