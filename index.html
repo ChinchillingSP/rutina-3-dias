@@ -282,6 +282,46 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .mi input{background:var(--bg)!important}
 .mf .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.mf .ck input{width:22px;height:22px;flex:none}
 .merr{margin:0;color:light-dark(#b4161c,#ff8a8d);font-weight:700}
+/* Progreso y ventanas emergentes, en estilo cómic */
+#v-prog,.box:not(.cardbox){--ink:#17100e;--bg:#f7ebcf;--card:#fff;--mut:#5d4a3c;--line:#17100e;--day:#b81119;--on:#fff;--dk:#b81119;color-scheme:light;background:var(--bg);color:var(--ink)}
+#v-prog{min-height:100vh;min-height:100dvh}
+#v-prog h1,#v-prog h3,#v-prog h4,.box:not(.cardbox) h3,.box:not(.cardbox) h4,.kpis b,.xd .big b,#v-prog .calg>span,.box:not(.cardbox) .dfig b{font-family:Bangers,Impact,'Arial Narrow',sans-serif;font-weight:400;font-stretch:normal;letter-spacing:.03em}
+#v-prog :focus-visible,.box:not(.cardbox) :focus-visible{outline-color:#1f6fb5}
+#v-prog .top{background:#24407c;color:#fff;border-bottom:5px solid var(--ink);padding-bottom:14px}
+#v-prog .brand h1{font-size:clamp(36px,9vw,56px);color:#ffd23f;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
+#v-prog .brand p{opacity:1;font-weight:600}
+#v-prog .vbtn{border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+#v-prog .vbtn:hover{background:#ffd23f}
+#v-prog .guide{border-top:5px solid var(--ink)}
+#v-prog h3{font-size:clamp(34px,8vw,46px)}#v-prog h4{font-size:28px}
+#v-prog .kpis div,#v-prog .xd,#v-prog .xr,#v-prog .hrow,#v-prog .del{border:3px solid var(--ink);border-radius:0;box-shadow:4px 4px 0 var(--ink)}
+#v-prog .kpis{gap:14px;padding-right:4px}#v-prog .kpis div:nth-child(even){background:#ffe98a}
+#v-prog .kpis b{font-size:clamp(38px,10vw,52px)}
+#v-prog .kpis span,#v-prog .hrow small{color:var(--ink)}
+#v-prog .xl,#v-prog .hist{gap:12px;padding-right:4px}
+#v-prog .xr[aria-pressed=true]{background:#ffd23f;border-color:var(--ink)}
+#v-prog .xr:hover,#v-prog .hrow:hover{background:#ffe98a}
+#v-prog .chip{border-radius:0;border:2px solid var(--ink);background:#ffd23f;color:var(--ink)}
+#v-prog .col{border-radius:0;border:3px solid var(--ink);background:#ffd23f}#v-prog .wc.now .col{background:var(--dk)}
+#v-prog .col[style*="height:0%"]{border:0}
+#v-prog .dots i{border-radius:0;width:7px;height:7px}
+#v-prog .mbars i,.box:not(.cardbox) .mbars i{border-radius:0;border:2px solid var(--ink);box-sizing:border-box;min-height:14px}
+#v-prog .hrow i{border-radius:0;border:2px solid var(--ink)}
+#v-prog [data-day=d0]{--day:#24407c}#v-prog [data-day=d1]{--day:#b81119}#v-prog [data-day=d2]{--day:#ffd23f}
+#v-prog .calh button{border:3px solid var(--ink);border-radius:0;background:#fff}#v-prog .calh .addw{background:var(--dk);color:#fff;box-shadow:4px 4px 0 var(--ink)}
+#v-prog .calg>span{font-size:19px;color:var(--ink)}
+#v-prog .cday{border-radius:0;border:3px solid var(--ink)}#v-prog .cday small{color:#ffd23f}#v-prog .cday.on small{color:#fff}
+#v-prog .cday.now{outline:4px solid #ffc21a;outline-offset:1px}#v-prog .cday:disabled{background:#fff;color:#5d4a3c;opacity:.55}
+#v-prog .cleg{color:var(--ink)}#v-prog .cleg i{border-radius:0}
+.box:not(.cardbox){border:5px solid var(--ink);border-radius:0}
+.box:not(.cardbox) h3{font-size:clamp(34px,9vw,44px)}.box:not(.cardbox) h4{font-size:25px}
+.box:not(.cardbox) .dacts button{border:3px solid var(--ink);border-radius:0;background:#fff}
+.box:not(.cardbox) .dacts .pri{background:var(--dk);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.box:not(.cardbox) :is(.dfig div,.hrow,.mi,.wn,#wnote,.mf input:not([type=checkbox]),.mf select,.mf textarea,.feel button,.rpe button){border:3px solid var(--ink);border-radius:0;background-color:#fff}
+.box:not(.cardbox) .mi{background:#ffe98a!important}.box:not(.cardbox) .mi input{background:#fff!important}
+.box:not(.cardbox) :is(.feel,.rpe) [aria-pressed=true]{background:#ffd23f!important;color:var(--ink)}
+.box:not(.cardbox) .merr{color:#b4161c}
+.box:not(.cardbox) .hrow i{border-radius:0}
 /* Tarjetas de dinosaurio y baraja */
 .fc{container-type:inline-size;width:100%;border-radius:4.6%/3.2%;background:#fdfdfb;color:#111;box-shadow:0 3px 12px rgba(0,0,0,.45);text-align:left;font-family:'Helvetica Neue',Helvetica,Arial,'Liberation Sans',sans-serif;overflow:hidden}
 .fi{padding:3.6cqw;font-size:3.9cqw;line-height:1.3}
@@ -497,7 +537,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <header class="top">
     <div class="wrap topin">
       <div class="brand">
-        <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="23" cy="23" r="12" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/><circle cx="23" cy="23" r="5" fill="currentColor"/></svg>
+        
         <div><h1>Progreso</h1><p>Historial y evolución de tus pesos</p></div>
       </div>
       <button id="todeck" class="vbtn" title="Desliza hacia la derecha">‹ Baraja</button>
@@ -1246,7 +1286,7 @@ function render(){
   for(const[k,v]of[['toprog',sp],['tosparta',sp],['progs',sp],['fromsparta',!sp]])$(k).hidden=v;
   $('wnotes').innerHTML=(sp?NOTESJ:NOTES).map(x=>`<li>${x}</li>`).join('');
   document.body.dataset.day='d'+di;
-  document.querySelector('meta[name=theme-color]').setAttribute('content',view==='deck'?'#0f6b3f':view==='prog'?'#2152ff':sp?'#b81119':'#f0b323');
+  document.querySelector('meta[name=theme-color]').setAttribute('content',view==='deck'?'#0f6b3f':view==='prog'?'#24407c':sp?'#b81119':'#f0b323');
   if(inTrain()){const h=sp?'esparta':d.id;if(location.hash.slice(1)!==h)try{history.replaceState(null,'','#'+h)}catch(e){location.hash=h}}
   $('progs').innerHTML=P.slice(0,SP).map((x,i)=>`<button data-p="${i}" aria-pressed="${i===pi}">${x.n}</button>`).join('');
   $('tabs').innerHTML=P[pi].days.map((x,i)=>`<button class="tab" data-d="${i}" aria-pressed="${i===di}"><b>${dayLabel(pi,i)}</b><span>${x.n}</span></button>`).join('');
@@ -1387,7 +1427,7 @@ function finish(){
   S.hist.unshift(w);
   w.ch=P[pi].rot?rotate(pi,di,w):null;
   delete S.lite[d.id];
-  const v=stats(w).vol;if(v>=50)w.dino=dinoFor(v,now,S.hist.slice(1).map(h=>h.dino)).n;
+  const v=stats(w).vol;if(v>=50)daCarta(w,v);
   save();cur=0;render();renderProg();rate(w,true);
 }
 function renderHist(){
@@ -1430,12 +1470,18 @@ function fcard(d,v,top){
 const dinoDe=w=>{const v=stats(w).vol;return v>=50?DINO.find(x=>x.n===w.dino)||dinoFor(v,w.id):null};
 function dinoCard(w,fresh){
   const v=stats(w).vol,d=dinoDe(w)||dinoFor(v,w.id);
-  openDlg('d'+(findDay(w.day)||{d:0}).d,`${fcard(d,v,(fresh?'Hoy te has levantado a un ':'Ese día te levantaste a un ')+d.n)}
+  openDlg('d'+(findDay(w.day)||{d:0}).d,`${fcard(d,v,w.rep?`${w.rep} repetido: te llevas un ${d.n}`:(fresh?'Hoy te has levantado a un ':'Ese día te levantaste a un ')+d.n)}
   <div class="dacts"><button class="pri" data-act="sum" data-w="${w.id}">Ver resumen del entreno</button><button data-close>Cerrar</button></div>`);
   $('box').classList.add('cardbox');
 }
 /* ---------- La baraja: 26 familias de 4, boca abajo hasta que las consigues ---------- */
 const MAZO=DINO.slice().sort((a,b)=>{const f=n=>{const[x,y]=DX[n][0].split(' ');return x*10+y.charCodeAt(0)-97};return f(a.n)-f(b.n)});
+/* carta del entreno: el dinosaurio más cercano en peso y, si ya lo tienes, el más cercano que te falte */
+function daCarta(w,v){
+  const tengo=new Set(S.hist.filter(h=>h!==w).map(h=>(dinoDe(h)||{}).n)),d=dinoFor(v,w.id,S.hist.filter(h=>h!==w).map(h=>h.dino)),f=DINO.filter(x=>!tengo.has(x.n));
+  delete w.rep;w.dino=d.n;
+  if(tengo.has(d.n)&&f.length){w.dino=f.reduce((a,b)=>Math.abs(b.t-v/1000)<Math.abs(a.t-v/1000)?b:a).n;w.rep=d.n}
+}
 function mias(){const m=new Map();for(const w of S.hist){const d=dinoDe(w);if(d&&!m.has(d.n))m.set(d.n,w)}return m}
 function renderDeck(){
   const M1=mias();
@@ -1447,7 +1493,7 @@ function renderDeck(){
 }
 $('deck').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-c]');if(!b)return;const d=MAZO[+b.dataset.c],w=mias().get(d.n);
-  if(w)dinoCard(w,false);else $('dmsg').textContent=`Carta ${DX[d.n][0]}: te falta. Sale al mover unas ${d.t.toLocaleString('es-ES')} t en un entreno.`;
+  if(w)dinoCard(w,false);else $('dmsg').textContent=`Carta ${DX[d.n][0]}: te falta. Pesa unas ${d.t.toLocaleString('es-ES')} t: cuanto más te acerques en un entreno, antes sale.`;
 });
 /* guarda las ilustraciones en segundo plano para verlas sin conexión */
 function guardaCartas(){
@@ -1575,7 +1621,8 @@ function manSave(){
   const all=ex.flatMap(e=>e.sets);all.forEach((s,i)=>s.t=end-(all.length-1-i)*120000);
   const act=f.it.filter(x=>x.t!=='ex').map(x=>({...x,n:String(x.n).trim()})),names=[...act.map(a=>a.n),...ex.map(e=>e.n)];
   const w={...(old||{}),id:old?old.id:now,man:1,prog:'otro',pn:'Añadido a mano',day:'otro',dn:names.length>2?names.slice(0,2).join(', ')+` y ${names.length-2} más`:names.join(' y '),start:end-Math.max(1,min||all.length*2)*60000,end,min,tot:num(f.min)>0,str:!!f.str,act,ex,note:f.note.trim()};
-  delete w.dino;S.hist=S.hist.filter(x=>x!==old);S.hist.push(w);S.hist.sort((a,b)=>b.end-a.end);
+  S.hist=S.hist.filter(x=>x!==old);S.hist.push(w);
+  const v=stats(w).vol;if(v<50){delete w.dino;delete w.rep}else if(!old||!old.dino||stats(old).vol!==v)daCarta(w,v);S.hist.sort((a,b)=>b.end-a.end);
   const d=new Date(end);calM=new Date(d.getFullYear(),d.getMonth(),1);
   save();closeDlg();renderProg();
 }
