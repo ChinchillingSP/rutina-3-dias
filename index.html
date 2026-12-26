@@ -353,6 +353,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .deck img.rv{display:block;width:100%;height:auto;aspect-ratio:920/1333;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
 .deck button>span{display:block;aspect-ratio:920/1333}.deck button>span{position:relative;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}.deck .fc{position:absolute;left:0;top:0;width:400%;height:400%;transform:scale(.25);transform-origin:0 0;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.deck button{transition:none}}
+/* Copia de seguridad */
+.bkl{margin:0 0 16px;font-weight:700}
+.bkb{display:flex;flex-wrap:wrap;gap:12px}
+.bkb button{flex:1 1 150px;min-height:54px;padding:0 16px;border:3px solid var(--ink);background:#fff;font-weight:800;box-shadow:4px 4px 0 var(--ink)}
+.bkb .pri{background:var(--dk);color:#fff}
 /* Reverso animado */
 .rvx{display:block;width:100%;max-height:78vh;overflow:visible;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
 .rvb{transform-origin:660px 640px;animation:rvb .45s .25s cubic-bezier(.2,1.7,.4,1) backwards}
@@ -561,6 +566,15 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <div class="wrap">
         <div class="shead"><h3 id="htitle">Historial</h3></div>
         <ul class="hist" id="hist"></ul>
+      </div>
+    </section>
+    <section class="band guide" aria-labelledby="bktitle">
+      <div class="wrap">
+        <h3 id="bktitle">Copia de seguridad</h3>
+        <p class="sub">Tus entrenos, pesos, cartas y perfil solo están en este dispositivo. Guarda una copia antes de borrar la app o cambiar de móvil.</p>
+        <p class="bkl" id="bkl" role="status"></p>
+        <div class="bkb"><button class="pri" id="bksave">Guardar copia</button><button id="bkload">Recuperar copia</button></div>
+        <input type="file" id="bkfile" accept=".json,application/json,text/plain" hidden aria-label="Archivo de copia de seguridad">
       </div>
     </section>
   </main>
@@ -950,7 +964,7 @@ const restTxt=s=>({15:'15 s',60:'60 s',75:'75 s',90:'90 s',120:'2 min',150:'2-3 
 const K='rutina3dias.v1',hot=self.claude&&self.claude.hot;
 let S={done:{},kg:{},sets:{},hist:[],rot:{},lite:{},prof:{}},pi=0,di=0,cur=0;
 let view='train',selName='',progList=[],chartP=null,chartU='kg';
-const norm=j=>({done:j.done||{},kg:j.kg||{},sets:j.sets||{},hist:Array.isArray(j.hist)?j.hist:[],rot:j.rot||{},lite:j.lite||{},prof:j.prof||{},view:j.view,main:j.main});
+const norm=j=>({done:j.done||{},kg:j.kg||{},sets:j.sets||{},hist:Array.isArray(j.hist)?j.hist:[],rot:j.rot||{},lite:j.lite||{},prof:j.prof||{},view:j.view,main:j.main,bk:+j.bk||0});
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let paused=RM;
 const $=i=>document.getElementById(i);
@@ -1435,9 +1449,11 @@ function finish(){
   w.ch=P[pi].rot?rotate(pi,di,w):null;
   delete S.lite[d.id];
   const v=stats(w).vol;if(v>=50)daCarta(w,v);
+  clearInterval(tInt);clearTimeout(tInt);$('timer').hidden=true;
   save();cur=0;render();renderProg();rate(w,true);
 }
 function renderHist(){
+  renderBk();
   renderCal();
   $('hist').innerHTML=S.hist.length?S.hist.map(w=>{const st=stats(w),f=findDay(w.day)||{p:0,d:0};return `<li><button class="hrow" data-open="${w.id}" data-day="d${f.d}"><i></i><span><b>${esc(shortDate(w.end))} · ${w.man?'':esc(w.pn||P[f.p].n)+' · '}${esc(w.dn)}</b><small>${w.man?manTxt(w):`${st.sets} series · ${nf(st.vol)} kg de volumen · ${st.min} min`}${w.rpe?` · esfuerzo ${w.rpe}/10`:''}</small></span></button><button class="del" data-del="${w.id}" aria-label="Borrar entreno">×</button></li>`}).join('')
   :'<li><p class="empty">Cuando pulses «Terminar entreno y guardar», el entreno aparecerá aquí con sus series, pesos y repeticiones.</p></li>';
@@ -1481,6 +1497,56 @@ function dinoCard(w,fresh){
   <div class="dacts"><button class="pri" data-act="sum" data-w="${w.id}">Ver resumen del entreno</button><button data-close>Cerrar</button></div>`);
   $('box').classList.add('cardbox');
 }
+/* ---------- Copia de seguridad: un archivo con todo lo guardado ---------- */
+function renderBk(){
+  const n=S.hist.filter(w=>w.id>(S.bk||0)).length;
+  $('bkl').textContent=S.bk?`Última copia: ${dateOf(S.bk)}. ${n?`${n} ${n===1?'entreno nuevo':'entrenos nuevos'} desde entonces.`:'Está al día.'}`:'Todavía no has guardado ninguna copia.';
+}
+async function bkGuarda(){
+  const now=Date.now(),txt=JSON.stringify({app:'rutina-3-dias',version:1,fecha:new Date(now).toISOString(),datos:{...S,bk:now}}),name=`rutina-copia-${ymd(now)}.json`,ok=()=>{S.bk=now;save();renderBk()};
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  /* en iPhone, la hoja de compartir permite «Guardar en Archivos»; en el resto, descarga */
+  if('standalone' in navigator)try{
+    const f=new File([txt],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de Rutina 3 días'});ok();return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);ok()}
+  catch(e){$('bkl').textContent='No se ha podido guardar la copia en este navegador.'}
+}
+/* solo entra lo que tiene la forma esperada */
+function bkLimpia(j){
+  if(!j||typeof j!=='object'||(j.app&&j.app!=='rutina-3-dias'))return null;
+  const o=j.datos||j;if(!o||typeof o!=='object'||!Array.isArray(o.hist))return null;
+  const D=norm(o),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},n=x=>Number.isFinite(+x)?+x:0,s=x=>x==null?'':String(x),din=x=>DINO.some(d=>d.n===x)?x:undefined;
+  for(const k of['done','kg','sets','rot','lite','prof'])D[k]=ob(D[k]);
+  D.hist=D.hist.filter(w=>w&&Number.isFinite(+w.id)&&Number.isFinite(+w.end)&&Array.isArray(w.ex)).map(w=>({...w,id:+w.id,end:+w.end,start:n(w.start)||+w.end,min:n(w.min),rpe:Math.min(10,Math.max(0,Math.round(n(w.rpe)))),feel:Math.min(5,Math.max(0,Math.round(n(w.feel)))),dn:s(w.dn),pn:s(w.pn),day:s(w.day),note:s(w.note),dino:din(w.dino),rep:din(w.rep),ch:Array.isArray(w.ch)?w.ch:null,
+    act:(Array.isArray(w.act)?w.act:[]).filter(a=>a&&FLD[a.t]).map(a=>({t:a.t,n:s(a.n),...Object.fromEntries(['km','min','s','r','sec'].filter(k=>a[k]!=null&&a[k]!=='').map(k=>[k,num(a[k])]))})),
+    ex:w.ex.filter(e=>e&&Array.isArray(e.sets)&&e.sets.length).map(e=>({...e,n:s(e.n),g:(Array.isArray(e.g)?e.g:[]).map(s),sets:e.sets.map(q=>({kg:num(q&&q.kg),r:num(q&&q.r),t:n(q&&q.t)||+w.end}))}))})).sort((a,b)=>b.end-a.end);
+  return D;
+}
+let bkD=null;
+$('bksave').addEventListener('click',bkGuarda);
+$('bkload').addEventListener('click',()=>{$('bkfile').value='';$('bkfile').click()});
+$('bkfile').addEventListener('change',async ev=>{
+  const f=ev.target.files[0];if(!f)return;let D=null;
+  try{D=f.size<2e7?bkLimpia(JSON.parse(await f.text())):null}catch(e){}
+  ev.target.value='';
+  if(!D){openDlg('d0','<h3 id="dtitle">Ese archivo no vale</h3><p class="dmeta">No es una copia de esta app o está dañado. Tus datos siguen como estaban. El archivo correcto se llama «rutina-copia-» y la fecha.</p><div class="dacts"><button data-close>Entendido</button></div>');return}
+  bkD=D;const a=new Set(S.hist.map(w=>w.id)),nu=D.hist.filter(w=>!a.has(w.id)).length,q=x=>`${x} ${x===1?'entreno':'entrenos'}`;
+  openDlg('d0',`<h3 id="dtitle">Recuperar copia</h3><p class="dmeta">La copia tiene ${q(D.hist.length)}${D.bk?`, del ${esc(dateOf(D.bk))}`:''}. Aquí tienes ${q(S.hist.length)}.</p>
+  ${S.hist.length?`<p><b>Combinar</b> añade ${nu?q(nu)+' que te '+(nu===1?'falta':'faltan'):'lo que te falte'} y no borra nada.</p><p><b>Sustituir</b> borra lo que hay aquí y deja solo la copia.</p>`:''}
+  <div class="dacts"><button class="pri" data-bk="${S.hist.length?'une':'todo'}">${S.hist.length?'Combinar':'Recuperar'}</button>${S.hist.length?'<button data-bk="todo">Sustituir</button>':''}<button data-close>Cancelar</button></div>`);
+});
+$('dlg').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-bk]');if(!b||!bkD)return;
+  if(b.dataset.bk==='todo'&&S.hist.length&&!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sí, borrar y sustituir';return}
+  const D=bkD,old=S;bkD=null;
+  if(b.dataset.bk==='todo')S=D;
+  else{const a=new Set(S.hist.map(w=>w.id));S={...S,hist:[...S.hist,...D.hist.filter(w=>!a.has(w.id))].sort((x,y)=>y.end-x.end),bk:Math.min(S.bk||0,D.bk||0)};for(const k of['kg','rot','prof','lite'])S[k]={...D[k],...Object.fromEntries(Object.entries(S[k]).filter(([,v])=>v!==''&&v!=null))}}
+  let ok=false;try{localStorage.setItem(K,JSON.stringify(S));ok=true}catch(e){S=old}
+  if(ok){const m=findDay(S.main||'')||{p:0,d:0};if(m.p===SP)m.p=m.d=0;pi=m.p;di=m.d;cur=0;back=[pi,di,0];spB=[0,0];calM=null;render();renderProg();renderDeck();renderProfile()}
+  openDlg('d0',`<h3 id="dtitle">${ok?'Copia recuperada':'No se ha podido recuperar'}</h3><p class="dmeta">${ok?`Ahora tienes ${S.hist.length} ${S.hist.length===1?'entreno':'entrenos'} y ${mias().size} de ${DINO.length} cartas.`:'No hay espacio en este dispositivo. Tus datos siguen como estaban.'}</p><div class="dacts"><button class="pri" data-close>Cerrar</button></div>`);
+});
 /* ---------- La baraja: 26 familias de 4, boca abajo hasta que las consigues ---------- */
 const MAZO=DINO.slice().sort((a,b)=>{const f=n=>{const[x,y]=DX[n][0].split(' ');return x*10+y.charCodeAt(0)-97};return f(a.n)-f(b.n)});
 /* carta del entreno: el dinosaurio más cercano en peso y, si ya lo tienes, el más cercano que te falte */
