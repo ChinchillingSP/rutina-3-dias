@@ -1,5 +1,5 @@
 // Service worker: guarda la app para que funcione sin conexión.
-const CACHE = 'rutina-v19';
+const CACHE = 'rutina-v20';
 const DINOS = 'dinos-v1'; // ilustraciones: se conservan entre versiones
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2', 'apple-touch-icon.png?v=2'];
 

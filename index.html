@@ -408,7 +408,21 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #v-train .progs button{border-radius:0;color:#fff}
 #v-train .progs [aria-pressed=true]{background:var(--sel);color:var(--ink)}
 #v-train .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#v-train[data-w=t] .progs button{padding:0 11px;font-size:14px}
+#v-train[data-w=t] .progs button{padding:4px 11px;font-size:14px}
+/* nota de cada rutina; en verde, las tres mejores */
+#v-train .progs button{padding-top:4px;padding-bottom:4px;line-height:1.2}
+.progs small{display:block;font-size:13px;font-weight:700;opacity:.9}
+#v-train .progs .top3{color:#5ee08a}
+#v-train .progs .top3[aria-pressed=true]{background:#15803d;color:#fff}
+.nota{margin:0 0 20px;border:4px solid var(--ink);background:#fff;color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.nota summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 14px 4px 0;font-weight:700;cursor:pointer;list-style:none}
+.nota summary::-webkit-details-marker{display:none}
+.nota summary b{align-self:stretch;display:grid;place-items:center;min-width:84px;margin:-4px 0;padding:4px 10px;border-right:4px solid var(--ink);background:#ffe98a;font:400 27px/1 Bangers,Impact,sans-serif;letter-spacing:.03em}
+.nota.top3 summary b{background:#15803d;color:#fff}
+.nota summary::after{content:"+";margin-left:auto;font:400 28px/1 Bangers,Impact,sans-serif}
+.nota[open] summary::after{content:"–"}
+.nota[open] summary{border-bottom:3px solid var(--ink)}
+.nota p{margin:0;padding:12px 14px}.nota p+p{padding-top:0}.nota p b{display:block}
 #v-train[data-w=t] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 #v-train .tab{display:block;text-align:center;border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);min-height:52px;padding:6px}
 #v-train .tab i{display:none}
@@ -491,7 +505,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 <main>
 <section class="hero" aria-label="Ejercicio actual">
-  <div class="wrap"><button class="wub" id="wub"></button></div>
+  <div class="wrap"><button class="wub" id="wub"></button>
+  <details class="nota" id="nota"><summary><b id="nota-n"></b><span id="nota-t"></span></summary><p><b>Por qué es buena</b><span id="nota-s"></span></p><p><b>Qué le falta para el 10</b><span id="nota-f"></span></p></details></div>
   <div class="wrap hgrid">
     <div class="stagebox cpan">
       <svg id="stage" viewBox="-14 -26 228 232" role="img" aria-label="Animación del movimiento"></svg>
@@ -1072,6 +1087,16 @@ const P=[
 ];
 /* SP: Jerjes · desde MN: las opciones de Manolo la Nuit */
 const SP=P.findIndex(p=>p.id==='jerjes'),MN=SP+1;
+/* valoración para ganar masa con CrossFit los jueves: [nota, por qué es buena, qué le falta para el 10] */
+const NOTA={
+base:[9,'Trabaja casi todos los grandes grupos dos veces por semana, con volumen suficiente para ganar masa, y deja la pierna a tres días del WOD.','Acortar el Día 3, que pasa de los 70 minutos, y sumar 3 series directas de tríceps en superserie con el curl.'],
+full:[7.5,'Reparte el trabajo por todo el cuerpo en cada sesión. Es equilibrada, llevadera y buena para volver después de un parón.','Más volumen arriba: 3-4 series más de pecho y 3 más de tríceps por semana.'],
+manolob:[7,'La más completa de las tres de Manolo: pierna y espalda dos veces por semana, con peso muerto rumano en dos días.','Un día menos cuando hay CrossFit, porque suma cinco, y una serie más en cada press de banca. Sin CrossFit subiría a 8,5.'],
+jerjes:[6,'Muy buena para hombro y espalda, con dos días de torso bien diferenciados: uno pesado y otro de volumen.','Repartir la pierna en dos días y sumar 3-4 series de pecho por semana.'],
+split:[5.5,'Volumen correcto y mucha variedad: los ejercicios rotan y cuesta aburrirse.','Repetir cada músculo dos veces por semana y dejar fijos los ejercicios básicos, para poder medir si progresas.'],
+manolop:[5,'Ejercicios básicos sólidos y fáciles de progresar, con trabajo de abdomen incluido.','Repartir en dos días las 13 series de pecho, añadir deltoides posterior y quitar un día cuando hay CrossFit.'],
+manolo:[4,'Buena para brazo, hombro y torso, con máquinas que permiten apurar con seguridad.','Peso muerto rumano y más series de isquios, no ir casi siempre tan cerca del fallo y un día menos cuando hay CrossFit.']};
+const TOP3=Object.keys(NOTA).sort((a,b)=>NOTA[b][0]-NOTA[a][0]).slice(0,3),notaTxt=id=>String(NOTA[id][0]).replace('.',',')+'/10';
 /* notas de la semana: [con CrossFit, sin CrossFit] */
 const DESC='descanso, paseo o 30-40 minutos de cardio suave.';
 const NOTES=[['CrossFit solo el jueves. El entreno con sentadilla pesada va el lunes, lejos del WOD.','Martes, viernes y domingo: '+DESC,'Si el WOD del jueves fue muy de pierna, el sábado baja una serie en los básicos.'],
@@ -1510,7 +1535,8 @@ function render(){
   document.body.dataset.day='d'+di;
   document.querySelector('meta[name=theme-color]').setAttribute('content',view==='deck'?'#0f6b3f':view==='prog'?'#24407c':sp?'#b81119':mn?'#b3154f':'#f0b323');
   if(inTrain()){const h=sp?'esparta':mn?'manolo':d.id;if(location.hash.slice(1)!==h)try{history.replaceState(null,'','#'+h)}catch(e){location.hash=h}}
-  $('progs').innerHTML=P.map((x,i)=>(mn?i>=MN:i<SP)?`<button data-p="${i}" aria-pressed="${i===pi}">${x.tab||x.n}</button>`:'').join('');
+  $('progs').innerHTML=P.map((x,i)=>(mn?i>=MN:i<SP)?`<button data-p="${i}" class="${TOP3.includes(x.id)?'top3':''}" aria-pressed="${i===pi}">${x.tab||x.n}<small>${notaTxt(x.id)}</small></button>`:'').join('');
+  const nid=P[pi].id;$('nota').className='nota'+(TOP3.includes(nid)?' top3':'');$('nota-n').textContent=notaTxt(nid);$('nota-t').textContent=TOP3.includes(nid)?'Entre las 3 mejores para ti':'Valoración de la rutina';$('nota-s').textContent=NOTA[nid][1];$('nota-f').textContent=NOTA[nid][2];
   $('tabs').innerHTML=P[pi].days.map((x,i)=>`<button class="tab" data-d="${i}" aria-pressed="${i===di}"><b>${dayLabel(pi,i)}</b><span>${x.tn||x.n}</span></button>`).join('');
   $('stitle').textContent=dayLabel(pi,di)+' · '+d.n;
   $('lite').setAttribute('aria-pressed',!!S.lite[d.id]);
